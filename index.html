@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061b42">
+<meta name="description" content="ServiçosConecta — encontre profissionais e empresas em Muriaé-MG. Piloto em validação.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ServiçosConecta">
+<title>ServiçosConecta — Muriaé</title>
+<link rel="canonical" href="https://servicosconecta.app.br/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ServiçosConecta">
+<meta property="og:title" content="ServiçosConecta — Muriaé">
+<meta property="og:description" content="Conectando quem precisa a quem sabe fazer. Encontre profissionais e empresas em Muriaé-MG. Piloto em validação.">
+<meta property="og:url" content="https://servicosconecta.app.br/">
+<meta property="og:image" content="https://servicosconecta.app.br/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ServiçosConecta — Muriaé">
+<meta name="twitter:description" content="Conectando quem precisa a quem sabe fazer. Piloto em Muriaé-MG.">
+<meta name="twitter:image" content="https://servicosconecta.app.br/img/og-image.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ===== Tela de abertura oficial ===== -->
+<section id="splash" aria-label="Tela de abertura do ServiçosConecta">
+  <div class="splash-frame">
+    <img src="img/tela-abertura.jpg" alt="ServiçosConecta — Conectando quem precisa a quem sabe fazer. Vista de Muriaé-MG.">
+    <!-- zonas clicáveis sobre os botões da arte oficial -->
+    <button class="splash-zone zone-comecar" data-go="home" aria-label="Começar"></button>
+    <button class="splash-zone zone-entrar" data-go="conta" aria-label="Entrar"></button>
+    <button class="splash-zone zone-profissional" data-go="cadastro-prestador" aria-label="Sou profissional ou empresa"></button>
+  </div>
+</section>
+
+<!-- ===== Aplicativo ===== -->
+<div id="app" hidden>
+  <header class="topbar">
+    <button class="brand" data-go="home" aria-label="ServiçosConecta — início">
+      <img src="img/simbolo.png" alt="" class="brand-symbol">
+      <span>Serviços<em>Conecta</em></span>
+    </button>
+    <span class="loc">📍 Muriaé-MG</span>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <nav class="bottomnav" aria-label="Navegação principal">
+    <button data-nav="home"><span class="nav-ico">🏠</span>Início</button>
+    <button data-nav="buscar"><span class="nav-ico">🔎</span>Buscar</button>
+    <button data-nav="favoritos"><span class="nav-ico">❤️</span>Favoritos</button>
+    <button data-nav="solicitacoes"><span class="nav-ico">📋</span>Pedidos</button>
+    <button data-nav="negocio"><span class="nav-ico">💼</span>Meu negócio</button>
+  </nav>
+</div>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
