@@ -1,5 +1,5 @@
 /* ServiçosConecta — service worker (v1, cache do app shell) */
-const CACHE = 'servicosconecta-v2';
+const CACHE = 'servicosconecta-v3';
 const SHELL = [
   './',
   'index.html',
@@ -11,7 +11,7 @@ const SHELL = [
   'privacidade.html',
   '404.html',
   'favicon.ico',
-  'img/tela-abertura.jpg',
+  'img/cidade-muriae.jpg',
   'img/logo-principal.png',
   'img/simbolo.png',
   'icons/icon-192.png',
