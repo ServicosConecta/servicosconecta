@@ -69,9 +69,35 @@ h1,h2,h3{color:var(--deep)}
 .splash-btn-start{background:#ffc629;color:#0a2a5e}
 .splash-btn-enter{background:transparent;color:#fff;border:2px solid #fff}
 .splash-pro{
-  margin:20px auto 0;padding:4px 6px;color:#fff;font-size:16.5px;font-weight:700;
+  margin:18px auto 0;padding:4px 6px;color:#fff;font-size:16.5px;font-weight:700;
   text-decoration:underline;text-underline-offset:3px;
 }
+.splash-install{
+  margin:14px auto 0;display:flex;align-items:center;gap:8px;
+  padding:10px 20px;border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);
+  color:#fff;font-size:15px;font-weight:800;
+}
+.splash-install svg{color:var(--gold)}
+.splash-install:active{transform:scale(.98)}
+.install-home{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--white);color:var(--navy);border:2px solid var(--navy);
+}
+.install-home svg{color:var(--blue)}
+.install-help{
+  position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(6,27,66,.55);padding:16px;
+}
+.install-help-card{
+  background:var(--white);border-radius:20px;padding:22px 20px 18px;
+  width:100%;max-width:440px;box-shadow:0 18px 50px rgba(0,0,0,.35);
+}
+.install-help-card h2{margin:0 0 8px;font-size:20px}
+.install-help-intro{margin:0;color:var(--muted);font-size:14.5px;line-height:1.5}
+.install-help-steps{margin:14px 0 4px;padding-left:22px;font-size:15.5px;line-height:1.55}
+.install-help-steps li{margin-bottom:9px}
+@media (min-width:560px){ .install-help{align-items:center} }
 @media (max-height:680px){
   .splash-symbol{height:15dvh}
   .splash-city{height:13dvh}
@@ -79,6 +105,7 @@ h1,h2,h3{color:var(--deep)}
   .splash-points li{margin-bottom:9px}
   .splash-btn{padding:13px 18px;margin-top:9px}
   .splash-pro{margin-top:12px}
+  .splash-install{margin-top:10px;padding:8px 18px}
 }
 
 /* ---------- Estrutura do app ---------- */

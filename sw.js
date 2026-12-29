@@ -1,5 +1,5 @@
 /* ServiçosConecta — service worker (v1, cache do app shell) */
-const CACHE = 'servicosconecta-v3';
+const CACHE = 'servicosconecta-v4';
 const SHELL = [
   './',
   'index.html',

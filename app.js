@@ -89,6 +89,7 @@ function navegar(rota, params) {
   if (AFTER[rota]) AFTER[rota](params || {});
 }
 document.addEventListener('click', (ev) => {
+  if (ev.target.closest('[data-install]')) { instalarApp(); return; }
   const go = ev.target.closest('[data-go]');
   if (go) { navegar(go.dataset.go); return; }
   const nav = ev.target.closest('[data-nav]');
@@ -196,6 +197,9 @@ VIEWS.home = () => {
   (conta ? '' :
     '<button class="btn btn-outline" data-go="conta">Entrar ou criar conta</button>') +
   '<button class="btn btn-blue" data-go="cadastro-prestador">Sou profissional ou empresa</button>' +
+  '<button class="btn install-home" data-install hidden>' +
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>' +
+    'Instalar o aplicativo</button>' +
   '<footer class="app-footer">ServiçosConecta — piloto Muriaé-MG<br>' +
   'Conectando quem precisa a quem sabe fazer.<br>' +
   '<a href="termos.html">Termos de Uso</a> · ' +
@@ -203,6 +207,7 @@ VIEWS.home = () => {
 };
 AFTER.home = () => {
   ligarCards();
+  atualizarBotoesInstalar();
   document.querySelectorAll('[data-cat]').forEach((b) =>
     b.addEventListener('click', () => navegar('lista', { categoria: b.dataset.cat })));
   const input = $('#busca-home');
@@ -749,25 +754,86 @@ AFTER.negocio = () => {
   });
 };
 
-/* ---------------- Instalação (PWA) + inicialização ---------------- */
+/* ---------------- Instalação (PWA) + inicialização ----------------
+   Botão "Instalar o aplicativo" na tela de abertura e na home.
+   - Android/Chrome/Edge: usa o prompt nativo (beforeinstallprompt).
+   - iPhone/iPad (Safari): abre instrução curta de "Adicionar à
+     Tela de Início", pois o iOS não oferece prompt nativo.
+   - Já instalado (display-mode standalone): botão não aparece.
+   Instalar e usar não exige cadastro. */
 let promptInstalar = null;
+let instalacaoDisponivel = false; // prompt nativo já foi oferecido
+let appInstalado = false;
+const ua = navigator.userAgent || '';
+const ehIOS = /iphone|ipad|ipod/i.test(ua) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const ehAndroid = /android/i.test(ua);
+const jaEhApp = () =>
+  window.matchMedia('(display-mode: standalone)').matches ||
+  navigator.standalone === true;
+
+function atualizarBotoesInstalar() {
+  const mostrar = !appInstalado && !jaEhApp() &&
+    (instalacaoDisponivel || ehIOS || ehAndroid);
+  document.querySelectorAll('[data-install]').forEach((b) => { b.hidden = !mostrar; });
+}
+
+function abrirAjudaInstalar() {
+  const passos = ehIOS
+    ? ['Toque no botão <b>Compartilhar</b> do Safari (o quadrado com a seta para cima, na barra do navegador).',
+       'Role a lista e toque em <b>Adicionar à Tela de Início</b>.',
+       'Toque em <b>Adicionar</b>. Pronto: o ícone do ServiçosConecta aparece na tela do seu aparelho.']
+    : ehAndroid
+    ? ['Toque no menu <b>⋮</b> do navegador, no canto da tela.',
+       'Toque em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.',
+       'Confirme em <b>Instalar</b>. Pronto: o ícone do ServiçosConecta aparece na tela do seu celular.']
+    : ['Clique no ícone de <b>instalar</b> na barra de endereço do navegador, ou abra o menu <b>⋮</b>.',
+       'Clique em <b>Instalar ServiçosConecta</b>.',
+       'Confirme em <b>Instalar</b>. Pronto: o aplicativo fica no seu computador, com ícone próprio.'];
+  $('#install-help-steps').innerHTML =
+    passos.map((p) => '<li>' + p + '</li>').join('');
+  $('#install-help').hidden = false;
+  $('#install-help-close').focus();
+}
+function fecharAjudaInstalar() { $('#install-help').hidden = true; }
+
+async function instalarApp() {
+  if (promptInstalar) {
+    const prompt = promptInstalar;
+    promptInstalar = null;
+    prompt.prompt();
+    const escolha = await prompt.userChoice.catch(() => null);
+    if (escolha && escolha.outcome === 'accepted') {
+      appInstalado = true;
+      atualizarBotoesInstalar();
+      toast('Aplicativo instalado! Procure o ícone do ServiçosConecta no seu aparelho.');
+    }
+    // Se recusou, o botão continua: um novo toque mostra o caminho pelo menu.
+    return;
+  }
+  abrirAjudaInstalar();
+}
+
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   promptInstalar = e;
-  if (rotaAtual === 'home') {
-    const view = $('#view');
-    const btn = document.createElement('button');
-    btn.className = 'btn btn-blue';
-    btn.textContent = '📲 Instalar o aplicativo no celular';
-    btn.addEventListener('click', async () => {
-      promptInstalar.prompt();
-      await promptInstalar.userChoice;
-      promptInstalar = null;
-      btn.remove();
-    });
-    view.appendChild(btn);
-  }
+  instalacaoDisponivel = true;
+  atualizarBotoesInstalar();
 });
+window.addEventListener('appinstalled', () => {
+  appInstalado = true;
+  promptInstalar = null;
+  fecharAjudaInstalar();
+  atualizarBotoesInstalar();
+});
+$('#install-help-close').addEventListener('click', fecharAjudaInstalar);
+$('#install-help').addEventListener('click', (ev) => {
+  if (ev.target === ev.currentTarget) fecharAjudaInstalar();
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && !$('#install-help').hidden) fecharAjudaInstalar();
+});
+atualizarBotoesInstalar();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => { /* segue sem cache offline */ });

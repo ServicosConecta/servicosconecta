@@ -48,6 +48,10 @@
     <button class="splash-btn splash-btn-start" data-go="home">Começar</button>
     <button class="splash-btn splash-btn-enter" data-go="conta">Entrar</button>
     <button class="splash-pro" data-go="cadastro-prestador">Sou profissional ou empresa</button>
+    <button class="splash-install" data-install hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+      Instalar o aplicativo
+    </button>
   </div>
 </section>
 
@@ -70,6 +74,16 @@
     <button data-nav="solicitacoes"><span class="nav-ico">📋</span>Pedidos</button>
     <button data-nav="negocio"><span class="nav-ico">💼</span>Meu negócio</button>
   </nav>
+</div>
+
+<!-- Ajuda de instalação (iPhone/iPad e navegadores sem prompt nativo) -->
+<div id="install-help" class="install-help" hidden>
+  <div class="install-help-card" role="dialog" aria-modal="true" aria-labelledby="install-help-title">
+    <h2 id="install-help-title">Instalar o aplicativo</h2>
+    <p class="install-help-intro">É gratuito e não precisa de cadastro. Depois de instalado, o ServiçosConecta fica com ícone próprio no seu aparelho.</p>
+    <ol id="install-help-steps" class="install-help-steps"></ol>
+    <button class="btn btn-gold" id="install-help-close">Entendi</button>
+  </div>
 </div>
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
