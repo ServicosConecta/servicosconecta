@@ -24,7 +24,8 @@ aplicativo**. Ele passa a abrir como aplicativo (tela cheia, ícone próprio).
 |---|---|
 | `index.html` | Estrutura, tela de abertura oficial e navegação |
 | `app.css` | Visual mobile-first nas cores da identidade aprovada |
-| `data.js` | Categorias do piloto, sinônimos de busca e os 10 prestadores da lista de validação |
+| `data.js` | 17 categorias do piloto, sinônimos de busca e os 10 prestadores da lista de validação |
+| `<categoria>/index.html` | Páginas-atalho dos links por serviço (ex.: `eletricista/`) |
 | `app.js` | Telas e fluxos (busca, perfil, orçamento, cadastro, favoritos, avaliações, Meu negócio, perfil assistido) |
 | `manifest.webmanifest` | Manifesto PWA (nome, ícones, tela cheia) |
 | `sw.js` | Service worker: cache do app para abrir offline |
@@ -36,8 +37,15 @@ aplicativo**. Ele passa a abrir como aplicativo (tela cheia, ícone próprio).
 - Tela de abertura oficial com botões funcionais (Começar / Entrar / Sou profissional).
 - Busca por nome, categoria e palavras do dia a dia ("vazamento" → encanador,
   "faxina" → diarista), por regras, sem custo.
-- 12 categorias do piloto, incluindo **Encanador Residencial** e
-  **Diarista e Limpeza** (ainda sem prestador: tela de captação por indicação).
+- 17 categorias do piloto, ordenadas pela demanda da pesquisa de mercado
+  (pedreiro e reformas, eletricista, encanador, diarista, ar-condicionado,
+  pintor, montador de móveis, marido de aluguel/pequenos reparos, frete e
+  mudança, jardinagem, beleza, mecânico, celular e informática, confeitaria,
+  professor particular, limpeza de estofados, hidráulica e poços).
+  Categorias ainda sem prestador mostram tela de captação por indicação.
+- Links por serviço: uma página-atalho por categoria (ex.: `eletricista/`,
+  `pedreiro/`, `ar-condicionado/`) que abre o aplicativo já filtrado via
+  `?categoria=<id>`, sem exigir cadastro; `?origem=` é guardado na sessão.
 - Perfis dos 10 prestadores reais da lista de validação (só nome, categoria
   e endereço público — **nenhum telefone é exibido nem guardado no código**).
 - Solicitação de orçamento com validação: registra o pedido e, quando o

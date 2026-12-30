@@ -24,7 +24,15 @@ const esc = (s) => String(s == null ? '' : s)
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const digits = (s) => String(s || '').replace(/\D/g, '');
 const uid = () => 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const catById = (id) => CATEGORIAS.find((c) => c.id === id) || { nome: id, icone: '🛠️' };
+const CATEGORIA_ALIASES = {
+  barbeiro: 'beleza', celular: 'celular-e-informatica',
+  'tecnico-de-celular': 'celular-e-informatica', frete: 'frete-e-mudanca',
+  professor: 'professor-particular', hidraulica: 'hidraulica-e-pocos',
+  jardineiro: 'jardinagem', 'limpeza-estofados': 'limpeza-de-estofados', 'pequenos-reparos': 'marido-de-aluguel'
+};
+const normalizarCategoria = (id) => CATEGORIA_ALIASES[id] || id;
+const catById = (id) => CATEGORIAS.find((c) => c.id === normalizarCategoria(id)) ||
+  { nome: id, icone: '🛠️' };
 const iniciais = (nome) => nome.split(/\s+/).filter(Boolean).slice(0, 2)
   .map((p) => p[0].toUpperCase()).join('');
 
@@ -61,6 +69,7 @@ const Store = {
   save(db) { localStorage.setItem(this.KEY, JSON.stringify(db)); }
 };
 let db = Store.load();
+db.prestadores.forEach((p) => { p.categoria = normalizarCategoria(p.categoria); });
 const persist = () => Store.save(db);
 const contaAtual = () => db.contas.find((c) => c.id === db.sessao) || null;
 const todosPrestadores = () => PRESTADORES_SEED.concat(db.prestadores);
@@ -134,10 +143,11 @@ function listaPrestadores(lista, vazioHtml) {
 }
 const VAZIO_CATEGORIA = (cat) =>
   '<div class="empty"><span class="big">' + cat.icone + '</span>' +
-  '<b>Ainda não há prestador de ' + esc(cat.nome) + ' no piloto.</b><br>' +
-  'Estamos captando por indicação em Muriaé. Cadastre-se como prestador ' +
-  'ou indique alguém de confiança.</div>' +
-  '<button class="btn btn-gold" data-go="cadastro-prestador">Sou prestador — quero entrar</button>';
+  '<b>Ainda não há colaborador cadastrado em ' + esc(cat.nome) + ' no piloto.</b><br>' +
+  (cat.descricao ? esc(cat.descricao) + '<br>' : '') +
+  'Estamos captando empresas e prestadores por indicação em Muriaé. ' +
+  'Cadastre-se como colaborador ou indique alguém de confiança.</div>' +
+  '<button class="btn btn-gold" data-go="cadastro-prestador">Sou profissional ou empresa — quero entrar</button>';
 
 function ligarCards() {
   document.querySelectorAll('[data-detalhe]').forEach((b) =>
@@ -160,14 +170,24 @@ let ultimoParams = {};
 const _navegar = navegar;
 navegar = function (rota, params) { ultimoParams = params || {}; _navegar(rota, params); };
 
-/* Busca: nome, categoria, especialidade e sinônimos do dia a dia */
+/* Busca: nome, categoria, especialidade e sinônimos do dia a dia.
+   Expressões mais longas vencem ("limpeza de estofados" não cai em
+   diarista; "conserto de celular" não cai em pequenos reparos). */
+function categoriaPorSinonimo(q) {
+  const chaves = Object.keys(SINONIMOS).sort((a, b) => b.length - a.length);
+  const chave = chaves.find((k) => q === k || q.startsWith(k + ' ') ||
+    q.endsWith(' ' + k) || q.includes(' ' + k + ' '));
+  return chave ? SINONIMOS[chave] : null;
+}
 function buscar(termo) {
   const q = norm(termo).trim();
   if (!q) return todosPrestadores();
-  const catSinonimo = SINONIMOS[q] || SINONIMOS[q.split(/\s+/)[0]];
+  const catSinonimo = categoriaPorSinonimo(q);
   return todosPrestadores().filter((p) => {
-    const texto = norm(p.nome + ' ' + p.especialidade + ' ' + catById(p.categoria).nome + ' ' + p.endereco);
-    return texto.includes(q) || (catSinonimo && p.categoria === catSinonimo);
+    const cat = catById(p.categoria);
+    const texto = norm(p.nome + ' ' + p.especialidade + ' ' + cat.nome + ' ' + p.endereco);
+    return texto.includes(q) || norm(cat.nome).includes(q) ||
+      (catSinonimo && normalizarCategoria(p.categoria) === catSinonimo);
   });
 }
 
@@ -181,7 +201,7 @@ VIEWS.home = () => {
     '<h1>' + (conta ? 'Olá, ' + esc(conta.nome.split(' ')[0]) + '! 👋' : 'O que você precisa hoje?') + '</h1>' +
     '<p>Profissionais e empresas de Muriaé-MG, perto de você.</p>' +
     '<div class="searchbox"><span aria-hidden="true">🔎</span>' +
-      '<input id="busca-home" type="search" placeholder="Ex.: vazamento, faxina, eletricista…" ' +
+      '<input id="busca-home" type="search" placeholder="Ex.: reforma, faxina, ar-condicionado…" ' +
       'aria-label="Buscar serviço ou prestador"></div>' +
   '</section>' +
   '<div class="section-title"><h2>Categorias do piloto</h2></div>' +
@@ -218,7 +238,7 @@ AFTER.home = () => {
 
 VIEWS.buscar = () =>
   '<section class="hero"><h1>Buscar</h1>' +
-  '<p>Escreva do seu jeito: “vazamento no banheiro”, “faxina sexta”, “tela do celular”…</p>' +
+  '<p>Escreva do seu jeito: “reforma na cozinha”, “faxina sexta”, “montar guarda-roupa”…</p>' +
   '<div class="searchbox"><span aria-hidden="true">🔎</span>' +
   '<input id="busca-input" type="search" placeholder="Qual serviço você procura?" aria-label="Buscar serviço"></div>' +
   '</section><div id="busca-resultados" style="margin-top:16px"></div>';
@@ -240,6 +260,8 @@ AFTER.buscar = () => {
 };
 
 VIEWS.lista = (params) => {
+  if (params.categoria) params = Object.assign({}, params,
+    { categoria: normalizarCategoria(params.categoria) });
   const cat = catById(params.categoria);
   const lista = params.categoria
     ? todosPrestadores().filter((p) => p.categoria === params.categoria)
@@ -834,6 +856,25 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && !$('#install-help').hidden) fecharAjudaInstalar();
 });
 atualizarBotoesInstalar();
+
+/* Link por serviço: /eletricista redireciona para /?categoria=eletricista
+   e o aplicativo abre direto na categoria, sem exigir cadastro.
+   A marca de origem (?origem=radio etc.) fica guardada na sessão. */
+(function abrirCategoriaDoLink() {
+  const params = new URLSearchParams(location.search);
+  const origem = params.get('origem');
+  if (origem) {
+    try { sessionStorage.setItem('servicosconecta_origem', origem); } catch (e) { /* sem sessão */ }
+  }
+  const categoria = normalizarCategoria(params.get('categoria'));
+  if (categoria && CATEGORIAS.some((c) => c.id === categoria)) {
+    navegar('lista', { categoria });
+    if (history.replaceState) {
+      history.replaceState(null, '', location.pathname + location.hash);
+    }
+  }
+})();
+
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => { /* segue sem cache offline */ });

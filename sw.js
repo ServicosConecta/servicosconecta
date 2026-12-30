@@ -1,5 +1,5 @@
 /* ServiçosConecta — service worker (v1, cache do app shell) */
-const CACHE = 'servicosconecta-v6';
+const CACHE = 'servicosconecta-v7';
 const SHELL = [
   './',
   'index.html',
@@ -16,7 +16,24 @@ const SHELL = [
   'img/simbolo.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
-  'icons/apple-touch-icon.png'
+  'icons/apple-touch-icon.png',
+  'pedreiro/',
+  'eletricista/',
+  'encanador/',
+  'diarista/',
+  'ar-condicionado/',
+  'pintor/',
+  'montador-de-moveis/',
+  'marido-de-aluguel/',
+  'frete-e-mudanca/',
+  'jardinagem/',
+  'beleza/',
+  'mecanico/',
+  'celular-e-informatica/',
+  'confeitaria/',
+  'professor-particular/',
+  'limpeza-de-estofados/',
+  'hidraulica-e-pocos/'
 ];
 
 self.addEventListener('install', (event) => {
