@@ -98,6 +98,7 @@ function navegar(rota, params) {
   if (AFTER[rota]) AFTER[rota](params || {});
 }
 document.addEventListener('click', (ev) => {
+  if (ev.target.closest('[data-install-dismiss]')) { dispensarConviteInstalar(); return; }
   if (ev.target.closest('[data-install]')) { instalarApp(); return; }
   const go = ev.target.closest('[data-go]');
   if (go) { navegar(go.dataset.go); return; }
@@ -118,6 +119,50 @@ function badgeStatus(p) {
     ? '<span class="badge ativo">✓ Contato liberado</span>'
     : '<span class="badge">Em validação — contato mediante solicitação</span>';
 }
+/* Convite forte para instalar, SEM trava: quem chega pelo QR/link
+   vê os prestadores na hora; o convite só incentiva a fidelização.
+   Fechar o convite o esconde nesta visita e por 7 dias no aparelho. */
+const CONVITE_INSTALAR_KEY = 'servicosconecta_convite_instalar_dispensado_ate';
+const CONVITE_INSTALAR_DIAS = 7;
+function conviteInstalarDispensado() {
+  try {
+    if (sessionStorage.getItem(CONVITE_INSTALAR_KEY) === '1') return true;
+  } catch (e) { /* sem sessão: vale o prazo guardado abaixo */ }
+  try {
+    return Number(localStorage.getItem(CONVITE_INSTALAR_KEY) || 0) > Date.now();
+  } catch (e) { return false; }
+}
+function dispensarConviteInstalar() {
+  try { sessionStorage.setItem(CONVITE_INSTALAR_KEY, '1'); } catch (e) { /* segue sem sessão */ }
+  try {
+    localStorage.setItem(CONVITE_INSTALAR_KEY,
+      String(Date.now() + CONVITE_INSTALAR_DIAS * 24 * 60 * 60 * 1000));
+  } catch (e) { /* aparelho sem armazenamento: some ao menos nesta tela */ }
+  document.querySelectorAll('[data-install-invite]').forEach((el) => { el.hidden = true; });
+}
+const ICONE_INSTALAR = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" ' +
+  'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" ' +
+  'aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>';
+function conviteInstalar(contexto) {
+  const posPedido = contexto === 'pedido';
+  const titulo = posPedido
+    ? 'Guarde o ServiçosConecta na tela do celular'
+    : 'Instale o ServiçosConecta e tenha o serviço na tela do celular';
+  const texto = posPedido
+    ? 'Assim você acompanha seus pedidos e encontra novos serviços em um toque, sem cadastro.'
+    : 'Grátis e sem cadastro para quem busca serviço. Volte em um toque quando precisar.';
+  return '<aside class="install-invite" data-install-invite="' + contexto + '" hidden ' +
+    'aria-label="Convite para instalar o aplicativo">' +
+    '<img class="install-invite-icon" src="icons/icon-192.png" alt="" width="54" height="54">' +
+    '<div class="install-invite-main"><strong>' + titulo + '</strong>' +
+    '<p>' + texto + '</p></div>' +
+    '<button class="install-invite-close" data-install-dismiss ' +
+      'aria-label="Fechar convite para instalar o aplicativo">×</button>' +
+    '<button class="btn btn-gold install-invite-btn" data-install hidden>' +
+      ICONE_INSTALAR + 'Instalar o aplicativo</button>' +
+  '</aside>';
+}
+
 function cardPrestador(p) {
   const fav = db.favoritos.includes(p.id);
   return '<article class="card">' +
@@ -204,6 +249,7 @@ VIEWS.home = () => {
       '<input id="busca-home" type="search" placeholder="Ex.: reforma, faxina, ar-condicionado…" ' +
       'aria-label="Buscar serviço ou prestador"></div>' +
   '</section>' +
+  conviteInstalar('entrada') +
   '<div class="section-title"><h2>Categorias do piloto</h2></div>' +
   '<div class="cat-grid">' + CATEGORIAS.map((c) =>
     '<button class="cat-tile" data-cat="' + c.id + '">' +
@@ -217,9 +263,6 @@ VIEWS.home = () => {
   (conta ? '' :
     '<button class="btn btn-outline" data-go="conta">Entrar ou criar conta</button>') +
   '<button class="btn btn-blue" data-go="cadastro-prestador">Sou profissional ou empresa</button>' +
-  '<button class="btn install-home" data-install hidden>' +
-    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>' +
-    'Instalar o aplicativo</button>' +
   '<footer class="app-footer">ServiçosConecta — piloto Muriaé-MG<br>' +
   'Conectando quem precisa a quem sabe fazer.<br>' +
   '<a href="termos.html">Termos de Uso</a> · ' +
@@ -270,10 +313,11 @@ VIEWS.lista = (params) => {
   return '<button class="back-btn" data-go="home">‹ Voltar</button>' +
     '<section class="hero"><h1>' + esc(titulo) + '</h1>' +
     '<p>' + lista.length + ' prestador(es) em Muriaé-MG</p></section>' +
+    (params.categoria ? conviteInstalar('entrada') : '') +
     listaPrestadores(lista, params.categoria ? VAZIO_CATEGORIA(cat) :
       '<div class="empty"><span class="big">🔍</span>Nada encontrado para essa busca.</div>');
 };
-AFTER.lista = ligarCards;
+AFTER.lista = () => { ligarCards(); atualizarBotoesInstalar(); };
 
 VIEWS.favoritos = () => {
   const lista = todosPrestadores().filter((p) => db.favoritos.includes(p.id));
@@ -477,8 +521,10 @@ AFTER.orcamento = (params) => {
         : 'Ela ficou salva em “Pedidos” neste aparelho. Assim que ' + esc(p.nome) +
           ' aprovar o perfil na validação, o contato direto será liberado.') +
       '</div>' +
+      conviteInstalar('pedido') +
       '<button class="btn btn-gold" data-go="solicitacoes">Ver meus pedidos</button>' +
       '<button class="btn btn-outline" data-go="home">Voltar ao início</button>';
+    atualizarBotoesInstalar();
     window.scrollTo(0, 0);
   });
 };
@@ -777,7 +823,8 @@ AFTER.negocio = () => {
 };
 
 /* ---------------- Instalação (PWA) + inicialização ----------------
-   Botão "Instalar o aplicativo" na tela de abertura e na home.
+   Botão "Instalar o aplicativo" na tela de abertura e convite forte
+   (sem trava) na home, na entrada da categoria e após o pedido.
    - Android/Chrome/Edge: usa o prompt nativo (beforeinstallprompt).
    - iPhone/iPad (Safari): abre instrução curta de "Adicionar à
      Tela de Início", pois o iOS não oferece prompt nativo.
@@ -785,7 +832,13 @@ AFTER.negocio = () => {
    Instalar e usar não exige cadastro. */
 let promptInstalar = null;
 let instalacaoDisponivel = false; // prompt nativo já foi oferecido
+const APP_INSTALADO_KEY = 'servicosconecta_app_instalado';
 let appInstalado = false;
+try { appInstalado = localStorage.getItem(APP_INSTALADO_KEY) === '1'; } catch (e) { /* sem armazenamento */ }
+function marcarAppInstalado() {
+  appInstalado = true;
+  try { localStorage.setItem(APP_INSTALADO_KEY, '1'); } catch (e) { /* segue só nesta visita */ }
+}
 const ua = navigator.userAgent || '';
 const ehIOS = /iphone|ipad|ipod/i.test(ua) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -798,6 +851,12 @@ function atualizarBotoesInstalar() {
   const mostrar = !appInstalado && !jaEhApp() &&
     (instalacaoDisponivel || ehIOS || ehAndroid);
   document.querySelectorAll('[data-install]').forEach((b) => { b.hidden = !mostrar; });
+  // Convite forte (entrada da categoria/home e pós-pedido): aparece sem
+  // bloquear a navegação e some se já instalado ou se foi dispensado.
+  const mostrarConvite = mostrar && !conviteInstalarDispensado();
+  document.querySelectorAll('[data-install-invite]').forEach((el) => {
+    el.hidden = !mostrarConvite;
+  });
 }
 
 function abrirAjudaInstalar() {
@@ -826,7 +885,7 @@ async function instalarApp() {
     prompt.prompt();
     const escolha = await prompt.userChoice.catch(() => null);
     if (escolha && escolha.outcome === 'accepted') {
-      appInstalado = true;
+      marcarAppInstalado();
       atualizarBotoesInstalar();
       toast('Aplicativo instalado! Procure o ícone do ServiçosConecta no seu aparelho.');
     }
@@ -838,12 +897,16 @@ async function instalarApp() {
 
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
+  // Se o navegador voltou a oferecer instalação, o app não está instalado
+  // (ex.: foi removido): limpa a marca guardada e o convite pode voltar.
+  appInstalado = false;
+  try { localStorage.removeItem(APP_INSTALADO_KEY); } catch (err) { /* sem armazenamento */ }
   promptInstalar = e;
   instalacaoDisponivel = true;
   atualizarBotoesInstalar();
 });
 window.addEventListener('appinstalled', () => {
-  appInstalado = true;
+  marcarAppInstalado();
   promptInstalar = null;
   fecharAjudaInstalar();
   atualizarBotoesInstalar();

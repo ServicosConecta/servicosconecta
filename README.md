@@ -59,6 +59,11 @@ aplicativo**. Ele passa a abrir como aplicativo (tela cheia, ícone próprio).
   perfil público, contadores e solicitações recebidas (com botão de
   responder no WhatsApp do cliente).
 - Instalável no celular e abre offline depois da primeira visita.
+- Convite forte para instalar, **sem trava**: quem chega pelo QR/link vê os
+  prestadores na hora; o convite aparece na home, na entrada da categoria e
+  após o pedido de orçamento (botão com prompt nativo no Android e instrução
+  Compartilhar → Adicionar à Tela de Início no iPhone). Fechar o convite o
+  esconde na visita e por 7 dias; já instalado, ele não aparece.
 
 ## O que é local/simulado (importante)
 
