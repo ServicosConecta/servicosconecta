@@ -114,7 +114,8 @@ function navegar(rota, params) {
   if (AFTER[rota]) AFTER[rota](params || {});
 }
 /* ---------------- Fechar / sair ----------------
-   Ícone ✕ no topo (pedido de Patrick em 31/12/2026). Limite honesto:
+   Botão "Sair" no topo (pedido de Patrick em 31/12/2026; palavra em
+   vez de ✕, mais intuitiva). Limite honesto:
    aplicativo web instalado no iPhone não se fecha pelo código — quem
    fecha é o sistema, deslizando de baixo para cima. Ao tocar, tentamos
    window.close() (fecha em alguns navegadores/abas abertas por script)

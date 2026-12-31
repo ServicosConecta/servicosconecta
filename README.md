@@ -79,11 +79,12 @@ aplicativo**. Ele passa a abrir como aplicativo (tela cheia, ícone próprio).
   mínimo de 78px — a reserva anterior de 58px deixava o topo parcialmente
   sob a Dynamic Island ao abrir (relato de 31/12/2026). Página, CSS e JS
   são servidos "rede primeiro" pelo service worker
-  (cache `servicosconecta-v13`, arquivos com `?v=13`),
+  (cache `servicosconecta-v14`, arquivos com `?v=14`),
   para a versão nova entrar na primeira abertura depois de publicar, sem
   ficar presa no cache antigo.
-- **Ícone de fechar (✕) no topo**, ao lado do município (pedido de
-  31/12/2026), visível na tela inicial e nas telas internas. Limite
+- **Botão "Sair" no topo**, ao lado do município (pedido de
+  31/12/2026; palavra em vez de ✕, mais intuitiva, sem espremer o nome
+  do município), visível na tela inicial e nas telas internas. Limite
   honesto: aplicativo web instalado no iPhone não se fecha pelo código
   — quem fecha é o sistema. Ao tocar, o app tenta `window.close()` e,
   se a janela continuar aberta, mostra tela de saída limpa orientando

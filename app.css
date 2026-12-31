@@ -165,26 +165,40 @@ html.standalone.safe-top-fallback .install-help{padding-top:max(calc(16px + env(
 /* Nome + município sempre legíveis e sem quebra, mesmo em tela estreita:
    o município é o vínculo dos prestadores e vai mudar com a expansão
    para a região de Muriaé e a Zona da Mata. */
-.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:clamp(16px,5vw,19px);color:#08417f;letter-spacing:-.5px;padding:0;flex:0 1 auto;min-width:0;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:clamp(5px,1.8vw,8px);font-weight:900;font-size:clamp(15px,4.8vw,19px);color:#08417f;letter-spacing:-.5px;padding:0;flex:0 1 auto;min-width:0;white-space:nowrap}
 .brand em{font-style:normal;color:#efae00}
-.brand-symbol{height:34px;width:auto;flex:0 0 auto}
-.loc{font-size:clamp(11px,3.2vw,12px);font-weight:700;color:var(--muted);white-space:nowrap;flex:0 0 auto}
-/* Município + ícone de fechar, à direita do topo, sem brigar com o nome.
-   O cabeçalho é persistente, então o ✕ aparece na tela inicial e nas
-   telas internas (pedido de Patrick em 31/12/2026). */
-.topbar-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-.close-app-btn{
-  width:40px;height:40px;flex:0 0 auto;border-radius:50%;
-  display:grid;place-items:center;color:var(--navy);
-  border:1.5px solid #d7deec;background:#f4f7fd;
+.brand-symbol{height:clamp(28px,8.5vw,34px);width:auto;flex:0 0 auto}
+.loc{font-size:clamp(10.5px,3.1vw,12px);font-weight:700;color:var(--muted);white-space:nowrap;flex:0 0 auto}
+/* Município + botão "Sair", à direita do topo, sem brigar com o nome
+   nem com o município: palavra em vez de ✕ (mais intuitivo para todo
+   mundo, decisão de Patrick em 31/12/2026), em pílula compacta, e
+   tamanhos fluidos (clamp) para nome, município e botão caberem sem
+   quebra mesmo em tela estreita. O cabeçalho é persistente, então o
+   botão aparece na tela inicial e nas telas internas. */
+.topbar-actions{display:flex;align-items:center;gap:clamp(6px,2vw,8px);flex:0 0 auto}
+.sair-app-btn{
+  min-height:40px;flex:0 0 auto;border-radius:999px;
+  padding:0 clamp(10px,3vw,14px);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;line-height:1;color:var(--navy);
+  border:1.5px solid #d7deec;background:#f4f7fd;white-space:nowrap;
 }
-.close-app-btn:active{background:#e3edfb;transform:scale(.96)}
+.sair-app-btn:active{background:#e3edfb;transform:scale(.96)}
 @media (max-width:380px){
   .topbar{gap:6px}
-  .brand{gap:6px}
-  .brand-symbol{height:30px}
+  .brand{gap:5px}
+  .brand-symbol{height:28px}
   .topbar-actions{gap:6px}
-  .close-app-btn{width:36px;height:36px}
+  .sair-app-btn{min-height:38px;padding:0 10px;font-size:13.5px}
+}
+@media (max-width:340px){
+  .topbar{
+    padding-right:calc(12px + env(safe-area-inset-right,0px));
+    padding-left:calc(12px + env(safe-area-inset-left,0px));
+  }
+  .brand{font-size:14.5px}
+  .brand-symbol{height:26px}
+  .sair-app-btn{padding:0 9px;font-size:13px}
 }
 /* Tela de saída (o app web não se fecha sozinho no iPhone: quem fecha
    é o sistema, deslizando de baixo para cima). */

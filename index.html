@@ -49,7 +49,7 @@ html.standalone.safe-top-fallback .topbar{padding-top:max(calc(14px + env(safe-a
 html.standalone.safe-top-fallback .splash-top{padding-top:max(calc(18px + env(safe-area-inset-top,0px)),86px)}
 html.standalone.safe-top-fallback .install-help{padding-top:max(calc(16px + env(safe-area-inset-top,0px)),78px)}
 </style>
-<link rel="stylesheet" href="app.css?v=13">
+<link rel="stylesheet" href="app.css?v=14">
 </head>
 <body>
 
@@ -85,9 +85,7 @@ html.standalone.safe-top-fallback .install-help{padding-top:max(calc(16px + env(
     </button>
     <span class="topbar-actions">
       <span class="loc">📍 Muriaé-MG</span>
-      <button class="close-app-btn" data-close-app aria-label="Fechar aplicativo" title="Fechar aplicativo">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
+      <button class="sair-app-btn" data-close-app aria-label="Sair do aplicativo" title="Sair do aplicativo">Sair</button>
     </span>
   </header>
 
@@ -103,7 +101,7 @@ html.standalone.safe-top-fallback .install-help{padding-top:max(calc(16px + env(
 </div>
 
 <!-- Tela de saída: aplicativo web instalado não se fecha sozinho no
-     iPhone (quem fecha é o sistema); ao tocar no ✕ tentamos
+     iPhone (quem fecha é o sistema); ao tocar em Sair tentamos
      window.close() e, se não fechar, mostramos esta tela limpa com a
      orientação de deslizar de baixo para cima e botão para voltar. -->
 <div id="exit-screen" class="exit-screen" hidden>
@@ -128,7 +126,7 @@ html.standalone.safe-top-fallback .install-help{padding-top:max(calc(16px + env(
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="data.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="data.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
