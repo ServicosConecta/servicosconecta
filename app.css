@@ -109,7 +109,8 @@ h1,h2,h3{color:var(--deep)}
 }
 .install-help{
   position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;
-  background:rgba(6,27,66,.55);padding:16px;
+  background:rgba(6,27,66,.55);
+  padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
 }
 .install-help-card{
   background:var(--white);border-radius:20px;padding:22px 20px 18px;
@@ -138,13 +139,20 @@ h1,h2,h3{color:var(--deep)}
 .topbar{
   position:sticky;top:0;z-index:10;background:var(--white);
   display:flex;align-items:center;justify-content:space-between;
-  padding:10px 16px;border-bottom:1px solid var(--line);
+  /* Área segura: no app instalado (viewport-fit=cover + barra translúcida)
+     o conteúdo desenha sob a barra de status/Dynamic Island; sem este
+     respiro o nome do aplicativo fica cortado no topo do celular. */
+  padding:calc(10px + env(safe-area-inset-top))
+          calc(16px + env(safe-area-inset-right))
+          10px
+          calc(16px + env(safe-area-inset-left));
+  border-bottom:1px solid var(--line);
 }
 .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:19px;color:#08417f;letter-spacing:-.5px;padding:0}
 .brand em{font-style:normal;color:#efae00}
 .brand-symbol{height:34px;width:auto}
 .loc{font-size:12px;font-weight:700;color:var(--muted)}
-#view{flex:1;padding:16px 16px 96px}
+#view{flex:1;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
 .bottomnav{
   position:fixed;bottom:0;left:50%;transform:translateX(-50%);
   width:100%;max-width:480px;z-index:10;background:var(--white);

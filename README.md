@@ -68,6 +68,10 @@ aplicativo**. Ele passa a abrir como aplicativo (tela cheia, ícone próprio).
   perfil público, contadores e solicitações recebidas (com botão de
   responder no WhatsApp do cliente).
 - Instalável no celular e abre offline depois da primeira visita.
+- **Área segura do celular**: cabeçalho, tela de abertura e barra inferior
+  respeitam `env(safe-area-inset-*)`, para o nome do aplicativo não ficar
+  cortado atrás da barra de status/Dynamic Island no app instalado
+  (correção de 31/12/2026; cache `servicosconecta-v10`).
 - Convite forte para instalar, **sem trava**: quem chega pelo QR/link vê os
   prestadores na hora; o convite aparece na home, na entrada da categoria e
   após o pedido de orçamento (botão com prompt nativo no Android e instrução
