@@ -16,8 +16,12 @@
      mudar status para "ativo" — o botão de orçamento passa
      a abrir o WhatsApp dele automaticamente.
    Categorias ainda sem prestador (ex.: pedreiro, encanador,
-   diarista, ar-condicionado, pintor, montador de móveis e
-   marido de aluguel) mostram captação por indicação.
+   bombeiro hidráulico, dedetização, diarista, ar-condicionado,
+   pintor, montador de móveis, marido de aluguel e motorista
+   particular) mostram captação por indicação. As três últimas
+   categorias (bombeiro hidráulico, dedetização e motorista
+   particular) entraram em 31/12/2026 e nascem vazias, aguardando
+   cadastro/validação — nenhum prestador inventado.
    Os ids das categorias são os mesmos dos links por serviço
    (ex.: /eletricista -> ?categoria=eletricista).
    ============================================================ */
@@ -28,7 +32,11 @@ const CATEGORIAS = [
   { id: 'eletricista', nome: 'Eletricista', icone: '⚡',
     descricao: 'Instalações e reparos elétricos, tomadas, disjuntores e energia solar em Muriaé-MG.' },
   { id: 'encanador', nome: 'Encanador Residencial', icone: '🔧',
-    descricao: 'Vazamentos, torneiras, canos, pias, chuveiros e reparos hidráulicos em Muriaé-MG.' },
+    descricao: 'Torneiras, canos, pias, chuveiros e reparos hidráulicos em Muriaé-MG.' },
+  { id: 'bombeiro-hidraulico', nome: 'Bombeiro Hidráulico', icone: '🪠',
+    descricao: 'Desentupimento de canos, vasos, ralos e esgoto, caixa de gordura e vazamentos grandes em Muriaé-MG.' },
+  { id: 'dedetizacao', nome: 'Dedetização', icone: '🐜',
+    descricao: 'Controle de pragas — baratas, cupins, formigas e mosquitos — e limpeza de caixa d’água quando o prestador oferecer, em Muriaé-MG.' },
   { id: 'diarista', nome: 'Diarista e Limpeza', icone: '🧹',
     descricao: 'Faxina, diarista e limpeza residencial ou comercial em Muriaé-MG.' },
   { id: 'ar-condicionado', nome: 'Ar-Condicionado', icone: '❄️',
@@ -41,6 +49,8 @@ const CATEGORIAS = [
     descricao: 'Pequenos reparos e consertos do dia a dia em casa ou na empresa, em Muriaé-MG.' },
   { id: 'frete-e-mudanca', nome: 'Frete e Mudança', icone: '🚚',
     descricao: 'Fretes, carretos e mudanças residenciais ou comerciais em Muriaé-MG.' },
+  { id: 'motorista-particular', nome: 'Motorista Particular', icone: '🚘',
+    descricao: 'Viagens e busca de encomendas combinadas pelo WhatsApp, com preço fechado antes, em Muriaé-MG e região. Não é táxi nem corrida por aplicativo.' },
   { id: 'jardinagem', nome: 'Jardinagem', icone: '🌿',
     descricao: 'Jardinagem, poda, paisagismo e cuidados com quintais em Muriaé-MG.' },
   { id: 'beleza', nome: 'Beleza', icone: '✂️',
@@ -70,10 +80,25 @@ const SINONIMOS = {
   eletricista: 'eletricista', eletricistas: 'eletricista', eletrica: 'eletricista',
   luz: 'eletricista', tomada: 'eletricista', fiacao: 'eletricista', disjuntor: 'eletricista',
   solar: 'eletricista', energia: 'eletricista', chuveiro: 'eletricista',
-  // Encanador residencial
-  encanador: 'encanador', encanadores: 'encanador', vazamento: 'encanador',
+  // Encanador residencial (serviço leve)
+  encanador: 'encanador', encanadores: 'encanador',
   torneira: 'encanador', cano: 'encanador', pia: 'encanador', esgoto: 'encanador',
   descarga: 'encanador', 'caca vazamento': 'encanador',
+  // Bombeiro hidráulico (urgência/pesado: desentupimento e vazamento grande)
+  'bombeiro hidraulico': 'bombeiro-hidraulico', desentupidor: 'bombeiro-hidraulico',
+  desentupidora: 'bombeiro-hidraulico', desentupimento: 'bombeiro-hidraulico',
+  entupido: 'bombeiro-hidraulico', entupida: 'bombeiro-hidraulico',
+  'esgoto entupido': 'bombeiro-hidraulico', 'vaso entupido': 'bombeiro-hidraulico',
+  'cano entupido': 'bombeiro-hidraulico', 'ralo entupido': 'bombeiro-hidraulico',
+  'caixa de gordura': 'bombeiro-hidraulico', vazamento: 'bombeiro-hidraulico',
+  // Dedetização (controle de pragas)
+  dedetizacao: 'dedetizacao', dedetizadora: 'dedetizacao',
+  'controle de pragas': 'dedetizacao', pragas: 'dedetizacao', praga: 'dedetizacao',
+  barata: 'dedetizacao', baratas: 'dedetizacao', cupim: 'dedetizacao',
+  cupins: 'dedetizacao', formiga: 'dedetizacao', formigas: 'dedetizacao',
+  mosquito: 'dedetizacao', mosquitos: 'dedetizacao', dengue: 'dedetizacao',
+  'caixa dagua': 'dedetizacao', "caixa d'agua": 'dedetizacao', 'caixa d’agua': 'dedetizacao',
+  'limpeza de caixa dagua': 'dedetizacao',
   // Diarista e limpeza
   faxina: 'diarista', faxineira: 'diarista', diarista: 'diarista', diaristas: 'diarista',
   limpar: 'diarista', limpeza: 'diarista', domestica: 'diarista',
@@ -96,6 +121,12 @@ const SINONIMOS = {
   // Frete e mudança
   frete: 'frete-e-mudanca', mudanca: 'frete-e-mudanca', mudancas: 'frete-e-mudanca',
   carreto: 'frete-e-mudanca', transporte: 'frete-e-mudanca',
+  // Motorista particular (viagem/encomenda combinadas; não é táxi nem corrida)
+  'motorista particular': 'motorista-particular', motorista: 'motorista-particular',
+  viagem: 'motorista-particular', viagens: 'motorista-particular',
+  aeroporto: 'motorista-particular', encomenda: 'motorista-particular',
+  encomendas: 'motorista-particular', 'buscar encomenda': 'motorista-particular',
+  'levar encomenda': 'motorista-particular',
   // Jardinagem
   jardineiro: 'jardinagem', jardinagem: 'jardinagem', jardim: 'jardinagem',
   grama: 'jardinagem', poda: 'jardinagem', paisagismo: 'jardinagem',

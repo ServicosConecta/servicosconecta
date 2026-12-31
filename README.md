@@ -24,7 +24,7 @@ aplicativo**. Ele passa a abrir como aplicativo (tela cheia, ícone próprio).
 |---|---|
 | `index.html` | Estrutura, tela de abertura oficial e navegação |
 | `app.css` | Visual mobile-first nas cores da identidade aprovada |
-| `data.js` | 17 categorias do piloto, sinônimos de busca e os 10 prestadores da lista de validação |
+| `data.js` | 20 categorias do piloto, sinônimos de busca e os 10 prestadores da lista de validação |
 | `<categoria>/index.html` | Páginas-atalho dos links por serviço (ex.: `eletricista/`) |
 | `app.js` | Telas e fluxos (busca, perfil, orçamento, cadastro, favoritos, avaliações, Meu negócio, perfil assistido) |
 | `manifest.webmanifest` | Manifesto PWA (nome, ícones, tela cheia) |
@@ -37,11 +37,20 @@ aplicativo**. Ele passa a abrir como aplicativo (tela cheia, ícone próprio).
 - Tela de abertura oficial com botões funcionais (Começar / Entrar / Sou profissional).
 - Busca por nome, categoria e palavras do dia a dia ("vazamento" → encanador,
   "faxina" → diarista), por regras, sem custo.
-- 17 categorias do piloto, ordenadas pela demanda da pesquisa de mercado
-  (pedreiro e reformas, eletricista, encanador, diarista, ar-condicionado,
-  pintor, montador de móveis, marido de aluguel/pequenos reparos, frete e
-  mudança, jardinagem, beleza, mecânico, celular e informática, confeitaria,
-  professor particular, limpeza de estofados, hidráulica e poços).
+- 20 categorias do piloto, ordenadas pela demanda da pesquisa de mercado
+  (pedreiro e reformas, eletricista, encanador, bombeiro hidráulico,
+  dedetização, diarista, ar-condicionado, pintor, montador de móveis,
+  marido de aluguel/pequenos reparos, frete e mudança, motorista
+  particular, jardinagem, beleza, mecânico, celular e informática,
+  confeitaria, professor particular, limpeza de estofados, hidráulica e
+  poços). Bombeiro hidráulico, dedetização e motorista particular
+  entraram em 31/12/2026 (decisão de Patrick, após pesquisa local de
+  desentupimento/vidros/estofados) e nascem vazias, aguardando
+  cadastro/validação — nenhum prestador inventado. Motorista particular
+  é viagem e busca de encomendas combinadas pelo WhatsApp, com preço
+  fechado antes; não é táxi nem corrida por aplicativo. Dedetização
+  inclui controle de pragas e limpeza de caixa d'água quando o
+  prestador oferecer.
   Categorias ainda sem prestador mostram tela de captação por indicação.
 - Links por serviço: uma página-atalho por categoria (ex.: `eletricista/`,
   `pedreiro/`, `ar-condicionado/`) que abre o aplicativo já filtrado via
@@ -79,7 +88,7 @@ aplicativo**. Ele passa a abrir como aplicativo (tela cheia, ícone próprio).
   mínimo de 78px — a reserva anterior de 58px deixava o topo parcialmente
   sob a Dynamic Island ao abrir (relato de 31/12/2026). Página, CSS e JS
   são servidos "rede primeiro" pelo service worker
-  (cache `servicosconecta-v14`, arquivos com `?v=14`),
+  (cache `servicosconecta-v15`, arquivos com `?v=15`),
   para a versão nova entrar na primeira abertura depois de publicar, sem
   ficar presa no cache antigo.
 - **Botão "Sair" no topo**, ao lado do município (pedido de
