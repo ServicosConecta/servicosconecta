@@ -16,6 +16,27 @@
    ============================================================ */
 'use strict';
 
+/* App instalado: garante o nome visível no topo. Com viewport-fit=cover
+   e barra de status translúcida, o cabeçalho depende de
+   env(safe-area-inset-top); quando o aparelho informa 0 no modo
+   standalone, ligamos a reserva de altura do CSS (.safe-top-fallback),
+   para a marca nunca ficar atrás da barra de status/Dynamic Island. */
+(function garantirTopoVisivel() {
+  try {
+    const standalone = window.navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    if (!standalone) return;
+    document.documentElement.classList.add('standalone');
+    const sonda = document.createElement('div');
+    sonda.style.cssText = 'position:fixed;top:0;left:0;width:0;' +
+      'padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
+    document.body.appendChild(sonda);
+    const inset = parseFloat(window.getComputedStyle(sonda).paddingTop) || 0;
+    sonda.remove();
+    if (inset < 24) document.documentElement.classList.add('safe-top-fallback');
+  } catch (e) { /* sem medição, segue o CSS padrão */ }
+})();
+
 /* ---------------- Utilidades ---------------- */
 const $ = (sel, el) => (el || document).querySelector(sel);
 const esc = (s) => String(s == null ? '' : s)
@@ -1094,6 +1115,10 @@ atualizarBotoesInstalar();
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => { /* segue sem cache offline */ });
+    /* updateViaCache 'none' + update(): a versão nova é buscada a cada
+       abertura, sem depender do cache HTTP do sw.js. */
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+      .then((reg) => reg.update())
+      .catch(() => { /* segue sem cache offline */ });
   });
 }

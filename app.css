@@ -137,21 +137,31 @@ h1,h2,h3{color:var(--deep)}
   display:flex;flex-direction:column;box-shadow:0 0 40px rgba(6,27,66,.15);
 }
 .topbar{
-  position:sticky;top:0;z-index:10;background:var(--white);
-  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:30;background:var(--white);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
   /* Área segura: no app instalado (viewport-fit=cover + barra translúcida)
      o conteúdo desenha sob a barra de status/Dynamic Island; sem este
-     respiro o nome do aplicativo fica cortado no topo do celular. */
-  padding:calc(10px + env(safe-area-inset-top))
-          calc(16px + env(safe-area-inset-right))
+     respiro o nome do aplicativo fica cortado no topo do celular.
+     O cabeçalho é persistente (fica fora de #view), então o nome aparece
+     na tela inicial e nas telas internas (categoria, perfil etc.). */
+  padding:calc(10px + env(safe-area-inset-top,0px))
+          calc(16px + env(safe-area-inset-right,0px))
           10px
-          calc(16px + env(safe-area-inset-left));
+          calc(16px + env(safe-area-inset-left,0px));
   border-bottom:1px solid var(--line);
+  box-shadow:0 2px 10px rgba(6,27,66,.06);
 }
-.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:19px;color:#08417f;letter-spacing:-.5px;padding:0}
+/* Reserva para o app instalado quando o aparelho não informa a área
+   segura (env() volta 0): o app.js mede o inset e, se ele vier zerado
+   no modo standalone, liga esta classe. 58px livra a barra de status e
+   a Dynamic Island, mantendo o nome visível abaixo dela. */
+html.safe-top-fallback .topbar{padding-top:58px}
+html.safe-top-fallback .splash-top{padding-top:64px}
+html.safe-top-fallback .install-help{padding-top:64px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:19px;color:#08417f;letter-spacing:-.5px;padding:0;flex:0 1 auto;min-width:0;white-space:nowrap}
 .brand em{font-style:normal;color:#efae00}
-.brand-symbol{height:34px;width:auto}
-.loc{font-size:12px;font-weight:700;color:var(--muted)}
+.brand-symbol{height:34px;width:auto;flex:0 0 auto}
+.loc{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;flex:0 0 auto}
 #view{flex:1;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
 .bottomnav{
   position:fixed;bottom:0;left:50%;transform:translateX(-50%);

@@ -71,7 +71,13 @@ aplicativo**. Ele passa a abrir como aplicativo (tela cheia, ícone próprio).
 - **Área segura do celular**: cabeçalho, tela de abertura e barra inferior
   respeitam `env(safe-area-inset-*)`, para o nome do aplicativo não ficar
   cortado atrás da barra de status/Dynamic Island no app instalado
-  (correção de 31/12/2026; cache `servicosconecta-v10`).
+  (correção de 31/12/2026). O cabeçalho com o nome é persistente — aparece
+  na tela inicial e nas telas internas. Se o aparelho informar área segura
+  zerada no modo instalado, o `app.js` liga uma reserva de altura
+  (`.safe-top-fallback`). Página, CSS e JS são servidos "rede primeiro"
+  pelo service worker (cache `servicosconecta-v11`, arquivos com `?v=11`),
+  para a versão nova entrar na primeira abertura depois de publicar, sem
+  ficar presa no cache antigo.
 - Convite forte para instalar, **sem trava**: quem chega pelo QR/link vê os
   prestadores na hora; o convite aparece na home, na entrada da categoria e
   após o pedido de orçamento (botão com prompt nativo no Android e instrução

@@ -1,11 +1,17 @@
-/* ServiçosConecta — service worker (v1, cache do app shell) */
-const CACHE = 'servicosconecta-v10';
+/* ServiçosConecta — service worker (v1, cache do app shell)
+   v11 (31/12/2026): página, CSS e JS passaram a "rede primeiro".
+   Antes era stale-while-revalidate para tudo: na primeira abertura
+   depois de publicar, o aparelho mostrava a versão antiga (foi assim
+   que o ajuste do cabeçalho não apareceu no celular de Patrick).
+   Agora, com internet, a versão nova entra na hora; sem internet,
+   responde do cache. Imagens seguem cache primeiro. */
+const CACHE = 'servicosconecta-v11';
 const SHELL = [
   './',
   'index.html',
-  'app.css',
-  'data.js',
-  'app.js',
+  'app.css?v=11',
+  'data.js?v=11',
+  'app.js?v=11',
   'manifest.webmanifest',
   'termos.html',
   'privacidade.html',
@@ -52,18 +58,43 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  const mesmoDominio = url.origin === self.location.origin;
+  const codigo = mesmoDominio && (
+    event.request.mode === 'navigate' ||
+    /\.(html|css|js|webmanifest)$/.test(url.pathname) ||
+    url.pathname.endsWith('/')
+  );
+
+  if (codigo) {
+    /* Rede primeiro: versão nova na hora; cache só como reserva offline. */
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request, { ignoreSearch: true })
+          .then((cached) => cached || caches.match('index.html')))
+    );
+    return;
+  }
+
+  /* Imagens e demais arquivos: cache primeiro, atualiza em segundo plano. */
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const network = fetch(event.request)
         .then((res) => {
-          if (res && res.ok && new URL(event.request.url).origin === self.location.origin) {
+          if (res && res.ok && mesmoDominio) {
             const copy = res.clone();
             caches.open(CACHE).then((cache) => cache.put(event.request, copy));
           }
           return res;
         })
         .catch(() => cached);
-      // stale-while-revalidate: responde do cache e atualiza em segundo plano
       return cached || network;
     })
   );
