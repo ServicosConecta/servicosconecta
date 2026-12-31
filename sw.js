@@ -5,13 +5,13 @@
    que o ajuste do cabeçalho não apareceu no celular de Patrick).
    Agora, com internet, a versão nova entra na hora; sem internet,
    responde do cache. Imagens seguem cache primeiro. */
-const CACHE = 'servicosconecta-v12';
+const CACHE = 'servicosconecta-v13';
 const SHELL = [
   './',
   'index.html',
-  'app.css?v=12',
-  'data.js?v=12',
-  'app.js?v=12',
+  'app.css?v=13',
+  'data.js?v=13',
+  'app.js?v=13',
   'manifest.webmanifest',
   'termos.html',
   'privacidade.html',

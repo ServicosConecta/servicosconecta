@@ -79,9 +79,15 @@ aplicativo**. Ele passa a abrir como aplicativo (tela cheia, ícone próprio).
   mínimo de 78px — a reserva anterior de 58px deixava o topo parcialmente
   sob a Dynamic Island ao abrir (relato de 31/12/2026). Página, CSS e JS
   são servidos "rede primeiro" pelo service worker
-  (cache `servicosconecta-v12`, arquivos com `?v=12`),
+  (cache `servicosconecta-v13`, arquivos com `?v=13`),
   para a versão nova entrar na primeira abertura depois de publicar, sem
   ficar presa no cache antigo.
+- **Ícone de fechar (✕) no topo**, ao lado do município (pedido de
+  31/12/2026), visível na tela inicial e nas telas internas. Limite
+  honesto: aplicativo web instalado no iPhone não se fecha pelo código
+  — quem fecha é o sistema. Ao tocar, o app tenta `window.close()` e,
+  se a janela continuar aberta, mostra tela de saída limpa orientando
+  deslizar de baixo para cima, com botão "Voltar ao aplicativo".
 - Convite forte para instalar, **sem trava**: quem chega pelo QR/link vê os
   prestadores na hora; o convite aparece na home, na entrada da categoria e
   após o pedido de orçamento (botão com prompt nativo no Android e instrução

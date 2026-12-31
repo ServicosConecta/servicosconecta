@@ -169,11 +169,36 @@ html.standalone.safe-top-fallback .install-help{padding-top:max(calc(16px + env(
 .brand em{font-style:normal;color:#efae00}
 .brand-symbol{height:34px;width:auto;flex:0 0 auto}
 .loc{font-size:clamp(11px,3.2vw,12px);font-weight:700;color:var(--muted);white-space:nowrap;flex:0 0 auto}
+/* Município + ícone de fechar, à direita do topo, sem brigar com o nome.
+   O cabeçalho é persistente, então o ✕ aparece na tela inicial e nas
+   telas internas (pedido de Patrick em 31/12/2026). */
+.topbar-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.close-app-btn{
+  width:40px;height:40px;flex:0 0 auto;border-radius:50%;
+  display:grid;place-items:center;color:var(--navy);
+  border:1.5px solid #d7deec;background:#f4f7fd;
+}
+.close-app-btn:active{background:#e3edfb;transform:scale(.96)}
 @media (max-width:380px){
   .topbar{gap:6px}
   .brand{gap:6px}
   .brand-symbol{height:30px}
+  .topbar-actions{gap:6px}
+  .close-app-btn{width:36px;height:36px}
 }
+/* Tela de saída (o app web não se fecha sozinho no iPhone: quem fecha
+   é o sistema, deslizando de baixo para cima). */
+.exit-screen{
+  position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#f4f7fd,var(--bg));
+  padding:calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
+}
+.exit-card{width:100%;max-width:400px;text-align:center}
+.exit-symbol{height:76px;width:auto;margin:0 auto 14px;display:block}
+.exit-card h2{margin:0 0 10px;font-size:22px;line-height:1.25;color:var(--deep)}
+.exit-card p{margin:0 0 10px;font-size:16px;line-height:1.55;color:var(--ink)}
+.exit-card .exit-note{font-size:14px;color:var(--muted)}
+.exit-card .btn{margin-top:18px}
 #view{flex:1;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
 .bottomnav{
   position:fixed;bottom:0;left:50%;transform:translateX(-50%);

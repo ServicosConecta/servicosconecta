@@ -113,7 +113,32 @@ function navegar(rota, params) {
   window.scrollTo(0, 0);
   if (AFTER[rota]) AFTER[rota](params || {});
 }
+/* ---------------- Fechar / sair ----------------
+   Ícone ✕ no topo (pedido de Patrick em 31/12/2026). Limite honesto:
+   aplicativo web instalado no iPhone não se fecha pelo código — quem
+   fecha é o sistema, deslizando de baixo para cima. Ao tocar, tentamos
+   window.close() (fecha em alguns navegadores/abas abertas por script)
+   e, se a janela continuar aberta, mostramos a tela de saída limpa com
+   a orientação e botão para voltar. Nada de tela morta. */
+function fecharApp() {
+  try { window.close(); } catch (e) { /* segue para a tela de saída */ }
+  setTimeout(() => {
+    const tela = $('#exit-screen');
+    if (!tela) return;
+    tela.hidden = false;
+    const voltar = tela.querySelector('[data-close-back]');
+    if (voltar) voltar.focus();
+  }, 350);
+}
+function voltarDoFechar() {
+  const tela = $('#exit-screen');
+  if (tela) tela.hidden = true;
+  const fechar = document.querySelector('[data-close-app]');
+  if (fechar) fechar.focus();
+}
 document.addEventListener('click', (ev) => {
+  if (ev.target.closest('[data-close-app]')) { fecharApp(); return; }
+  if (ev.target.closest('[data-close-back]')) { voltarDoFechar(); return; }
   if (ev.target.closest('[data-install-dismiss]')) { dispensarConviteInstalar(); return; }
   if (ev.target.closest('[data-install]')) { instalarApp(); return; }
   const go = ev.target.closest('[data-go]');
