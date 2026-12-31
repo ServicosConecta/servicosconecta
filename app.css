@@ -151,17 +151,29 @@ h1,h2,h3{color:var(--deep)}
   border-bottom:1px solid var(--line);
   box-shadow:0 2px 10px rgba(6,27,66,.06);
 }
-/* Reserva para o app instalado quando o aparelho não informa a área
-   segura (env() volta 0): o app.js mede o inset e, se ele vier zerado
-   no modo standalone, liga esta classe. 58px livra a barra de status e
-   a Dynamic Island, mantendo o nome visível abaixo dela. */
-html.safe-top-fallback .topbar{padding-top:58px}
-html.safe-top-fallback .splash-top{padding-top:64px}
-html.safe-top-fallback .install-help{padding-top:64px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:19px;color:#08417f;letter-spacing:-.5px;padding:0;flex:0 1 auto;min-width:0;white-space:nowrap}
+/* App instalado: respiro superior garantido desde o primeiro desenho
+   (classe ligada por script inline no index.html, reforçada no app.js).
+   A reserva anterior de 58px era insuficiente: o cabeçalho nascia
+   parcialmente sob a barra de status/Dynamic Island e só aparecia
+   inteiro ao puxar a tela (relato de Patrick em 31/12/2026). Agora o
+   mínimo é 78px — área segura dos iPhones com Dynamic Island (~59px)
+   mais folga — ou a área segura informada + 14px, o que for maior.
+   Assim nome + município nascem totalmente visíveis ao abrir. */
+html.standalone.safe-top-fallback .topbar{padding-top:max(calc(14px + env(safe-area-inset-top,0px)),78px)}
+html.standalone.safe-top-fallback .splash-top{padding-top:max(calc(18px + env(safe-area-inset-top,0px)),86px)}
+html.standalone.safe-top-fallback .install-help{padding-top:max(calc(16px + env(safe-area-inset-top,0px)),78px)}
+/* Nome + município sempre legíveis e sem quebra, mesmo em tela estreita:
+   o município é o vínculo dos prestadores e vai mudar com a expansão
+   para a região de Muriaé e a Zona da Mata. */
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:clamp(16px,5vw,19px);color:#08417f;letter-spacing:-.5px;padding:0;flex:0 1 auto;min-width:0;white-space:nowrap}
 .brand em{font-style:normal;color:#efae00}
 .brand-symbol{height:34px;width:auto;flex:0 0 auto}
-.loc{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;flex:0 0 auto}
+.loc{font-size:clamp(11px,3.2vw,12px);font-weight:700;color:var(--muted);white-space:nowrap;flex:0 0 auto}
+@media (max-width:380px){
+  .topbar{gap:6px}
+  .brand{gap:6px}
+  .brand-symbol{height:30px}
+}
 #view{flex:1;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
 .bottomnav{
   position:fixed;bottom:0;left:50%;transform:translateX(-50%);

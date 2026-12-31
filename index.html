@@ -28,7 +28,28 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=11">
+<script>
+/* App instalado: marca o modo standalone JÁ no primeiro desenho, antes
+   do app.css/app.js, para o cabeçalho (nome + município) nascer inteiro
+   abaixo da barra de status/Dynamic Island, sem precisar puxar a tela. */
+(function () {
+  try {
+    var standalone = window.navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    if (standalone) document.documentElement.classList.add('standalone', 'safe-top-fallback');
+  } catch (e) { /* segue o CSS padrão */ }
+})();
+</script>
+<style>
+/* Respiro superior crítico do app instalado: no mínimo 78px (cobre a
+   barra de status + Dynamic Island dos iPhones atuais, cuja área segura
+   chega a ~59px, com folga), ou a área segura informada + 14px, o que
+   for maior. Vale desde o primeiro desenho, mesmo com app.css em cache. */
+html.standalone.safe-top-fallback .topbar{padding-top:max(calc(14px + env(safe-area-inset-top,0px)),78px)}
+html.standalone.safe-top-fallback .splash-top{padding-top:max(calc(18px + env(safe-area-inset-top,0px)),86px)}
+html.standalone.safe-top-fallback .install-help{padding-top:max(calc(16px + env(safe-area-inset-top,0px)),78px)}
+</style>
+<link rel="stylesheet" href="app.css?v=12">
 </head>
 <body>
 
@@ -88,7 +109,7 @@
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="data.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="data.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

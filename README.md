@@ -72,10 +72,14 @@ aplicativo**. Ele passa a abrir como aplicativo (tela cheia, ícone próprio).
   respeitam `env(safe-area-inset-*)`, para o nome do aplicativo não ficar
   cortado atrás da barra de status/Dynamic Island no app instalado
   (correção de 31/12/2026). O cabeçalho com o nome é persistente — aparece
-  na tela inicial e nas telas internas. Se o aparelho informar área segura
-  zerada no modo instalado, o `app.js` liga uma reserva de altura
-  (`.safe-top-fallback`). Página, CSS e JS são servidos "rede primeiro"
-  pelo service worker (cache `servicosconecta-v11`, arquivos com `?v=11`),
+  na tela inicial e nas telas internas, com o município ao lado do nome
+  (vínculo dos prestadores, estratégico para a expansão regional). No app
+  instalado, um script inline no `index.html` liga a reserva de altura
+  (`.safe-top-fallback`) já no primeiro desenho, com respiro superior
+  mínimo de 78px — a reserva anterior de 58px deixava o topo parcialmente
+  sob a Dynamic Island ao abrir (relato de 31/12/2026). Página, CSS e JS
+  são servidos "rede primeiro" pelo service worker
+  (cache `servicosconecta-v12`, arquivos com `?v=12`),
   para a versão nova entrar na primeira abertura depois de publicar, sem
   ficar presa no cache antigo.
 - Convite forte para instalar, **sem trava**: quem chega pelo QR/link vê os

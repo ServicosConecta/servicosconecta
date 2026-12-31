@@ -16,25 +16,20 @@
    ============================================================ */
 'use strict';
 
-/* App instalado: garante o nome visível no topo. Com viewport-fit=cover
-   e barra de status translúcida, o cabeçalho depende de
-   env(safe-area-inset-top); quando o aparelho informa 0 no modo
-   standalone, ligamos a reserva de altura do CSS (.safe-top-fallback),
-   para a marca nunca ficar atrás da barra de status/Dynamic Island. */
+/* App instalado: garante o nome + município visíveis no topo. Com
+   viewport-fit=cover e barra de status translúcida, o cabeçalho pode
+   nascer sob a barra de status/Dynamic Island. A classe já é ligada por
+   script inline no index.html (primeiro desenho); aqui só reforçamos.
+   Não medimos mais o inset: a reserva anterior, condicionada à medição
+   e de apenas 58px, deixava o topo parcialmente cortado ao abrir —
+   o CSS agora garante no mínimo 78px no modo standalone. */
 (function garantirTopoVisivel() {
   try {
     const standalone = window.navigator.standalone === true ||
       (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
     if (!standalone) return;
-    document.documentElement.classList.add('standalone');
-    const sonda = document.createElement('div');
-    sonda.style.cssText = 'position:fixed;top:0;left:0;width:0;' +
-      'padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
-    document.body.appendChild(sonda);
-    const inset = parseFloat(window.getComputedStyle(sonda).paddingTop) || 0;
-    sonda.remove();
-    if (inset < 24) document.documentElement.classList.add('safe-top-fallback');
-  } catch (e) { /* sem medição, segue o CSS padrão */ }
+    document.documentElement.classList.add('standalone', 'safe-top-fallback');
+  } catch (e) { /* segue o CSS padrão */ }
 })();
 
 /* ---------------- Utilidades ---------------- */
