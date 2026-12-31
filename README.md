@@ -48,6 +48,15 @@ aplicativo**. Ele passa a abrir como aplicativo (tela cheia, ícone próprio).
   `?categoria=<id>`, sem exigir cadastro; `?origem=` é guardado na sessão.
 - Perfis dos 10 prestadores reais da lista de validação (só nome, categoria
   e endereço público — **nenhum telefone é exibido nem guardado no código**).
+- **Ícone de disponibilidade** no cartão e no perfil (decisão de 31/12/2026):
+  verde "Atendendo agora" dentro do horário de atendimento, amarelo
+  "Abre às HHh" até 60 minutos antes da abertura e cinza "Fora do horário"
+  fora dele, calculado pelo relógio do aparelho. O horário (dias + faixa)
+  é informado pelo prestador no cadastro e editável em "Meu negócio"; nos
+  10 perfis em validação é horário de referência do piloto, exibido como
+  "a confirmar com o prestador". Quem está atendendo agora aparece primeiro
+  nas listas. O "disponível agora" ao vivo (prestador liga/desliga em tempo
+  real) é item da fase 2.
 - Solicitação de orçamento com validação: registra o pedido e, quando o
   prestador tiver WhatsApp aprovado, abre o WhatsApp dele com a mensagem pronta.
 - Cadastro de cliente e de prestador com validação e consentimento LGPD;

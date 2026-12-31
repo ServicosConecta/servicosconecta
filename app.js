@@ -119,6 +119,127 @@ function badgeStatus(p) {
     ? '<span class="badge ativo">✓ Contato liberado</span>'
     : '<span class="badge">Em validação — contato mediante solicitação</span>';
 }
+
+/* DISPONIBILIDADE:INICIO
+   Ícone de disponibilidade da v1 (decisão de Patrick em 31/12/2026):
+   calculado pelo horário de atendimento informado pelo prestador
+   (dias + faixa de horário) e pelo relógio do aparelho, no fuso
+   local. NÃO é presença ao vivo: o "disponível agora" que o
+   prestador liga/desliga em tempo real é item da fase 2
+   (ver fase-2-banco-e-painel-admin.md). Nos perfis em validação o
+   horário é de referência do piloto, a confirmar com o prestador. */
+const HORARIO_PADRAO = { dias: [1, 2, 3, 4, 5, 6], abre: '08:00', fecha: '18:00' };
+const DIAS_ABREV = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+function minutosDe(hhmm) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || ''));
+  if (!m) return null;
+  const total = Number(m[1]) * 60 + Number(m[2]);
+  return total >= 0 && total < 24 * 60 ? total : null;
+}
+function normalizarHorario(h) {
+  if (!h || !Array.isArray(h.dias)) return null;
+  const dias = [...new Set(h.dias.map(Number).filter((d) => d >= 0 && d <= 6))];
+  const abre = minutosDe(h.abre), fecha = minutosDe(h.fecha);
+  if (!dias.length || abre == null || fecha == null || fecha <= abre) return null;
+  return { dias, abre: h.abre, fecha: h.fecha };
+}
+const fmtHora = (hhmm) => {
+  const [h, m] = String(hhmm).split(':').map(Number);
+  return m ? h + 'h' + String(m).padStart(2, '0') : h + 'h';
+};
+function textoDias(dias) {
+  const chave = dias.slice().sort((a, b) => a - b).join(',');
+  if (chave === '0,1,2,3,4,5,6') return 'todos os dias';
+  if (chave === '1,2,3,4,5') return 'seg a sex';
+  if (chave === '1,2,3,4,5,6') return 'seg a sáb';
+  if (chave === '0,6') return 'sáb e dom';
+  return [1, 2, 3, 4, 5, 6, 0].filter((d) => dias.includes(d))
+    .map((d) => DIAS_ABREV[d]).join(', ');
+}
+function textoHorario(p) {
+  const h = normalizarHorario(p && p.horario) || HORARIO_PADRAO;
+  return textoDias(h.dias) + ', das ' + fmtHora(h.abre) + ' às ' + fmtHora(h.fecha);
+}
+function disponibilidade(p, agora) {
+  const h = normalizarHorario(p && p.horario) || HORARIO_PADRAO;
+  const confirmado = Boolean(p && p.horarioConfirmado);
+  const agoraDate = agora instanceof Date ? agora : new Date();
+  const minutos = agoraDate.getHours() * 60 + agoraDate.getMinutes();
+  const abre = minutosDe(h.abre), fecha = minutosDe(h.fecha);
+  if (h.dias.includes(agoraDate.getDay()) && minutos >= abre && minutos < fecha) {
+    return { estado: 'atendendo', rotulo: 'Atendendo agora',
+      detalhe: 'até ' + fmtHora(h.fecha), horario: h, confirmado };
+  }
+  // Próxima abertura nos próximos 7 dias: se for em até 60 minutos,
+  // o ícone fica amarelo ("Abre às HHh"); senão, cinza.
+  let menorEspera = Infinity;
+  for (let soma = 0; soma <= 7; soma++) {
+    const dia = (agoraDate.getDay() + soma) % 7;
+    if (!h.dias.includes(dia)) continue;
+    const espera = soma * 24 * 60 + abre - minutos;
+    if (espera > 0 && espera < menorEspera) menorEspera = espera;
+  }
+  if (menorEspera <= 60) {
+    return { estado: 'em-breve', rotulo: 'Abre às ' + fmtHora(h.abre),
+      detalhe: 'responde em breve', horario: h, confirmado };
+  }
+  return { estado: 'fora', rotulo: 'Fora do horário',
+    detalhe: textoHorario(p), horario: h, confirmado };
+}
+/* Quem está atendendo agora aparece primeiro; o restante mantém a
+   ordem atual (ordenação estável). */
+function ordenarPorDisponibilidade(lista, agora) {
+  const momento = agora instanceof Date ? agora : new Date();
+  return lista
+    .map((p, i) => ({ p, i, atendendo: disponibilidade(p, momento).estado === 'atendendo' }))
+    .sort((a, b) => (b.atendendo - a.atendendo) || (a.i - b.i))
+    .map((x) => x.p);
+}
+/* DISPONIBILIDADE:FIM */
+function badgeDisponibilidade(p) {
+  const d = disponibilidade(p);
+  const fonte = d.confirmado
+    ? 'Horário informado pelo prestador: ' + textoHorario(p)
+    : 'Horário de referência do piloto, a confirmar com o prestador: ' + textoHorario(p);
+  return '<span class="badge disp disp-' + d.estado + '" title="' + esc(fonte) + '">' +
+    '<span class="disp-dot" aria-hidden="true"></span>' +
+    esc(d.rotulo) + (d.estado === 'atendendo' ? ' · ' + esc(d.detalhe) : '') +
+    '</span>' +
+    (d.confirmado ? '' :
+      '<span class="disp-note">horário a confirmar com o prestador</span>');
+}
+/* Campos de horário de atendimento (cadastro e Meu negócio):
+   dias da semana + faixa abre/fecha, editáveis pelo prestador. */
+function camposHorario(prefixo, horario) {
+  const h = normalizarHorario(horario) || HORARIO_PADRAO;
+  const ordem = [1, 2, 3, 4, 5, 6, 0];
+  return '<div class="field"><label>Dias de atendimento</label>' +
+    '<div class="radio-row dias-row">' + ordem.map((d) =>
+      '<label><input type="checkbox" name="dias-' + prefixo + '" value="' + d + '"' +
+      (h.dias.includes(d) ? ' checked' : '') + '>' + DIAS_ABREV[d] + '</label>').join('') +
+    '</div></div>' +
+    '<div class="time-row">' +
+      '<div class="field"><label for="' + prefixo + '-abre">Abre às</label>' +
+        '<input id="' + prefixo + '-abre" type="time" value="' + esc(h.abre) + '"></div>' +
+      '<div class="field"><label for="' + prefixo + '-fecha">Fecha às</label>' +
+        '<input id="' + prefixo + '-fecha" type="time" value="' + esc(h.fecha) + '"></div>' +
+    '</div>' +
+    '<div class="error" id="erro-horario-' + prefixo + '" hidden>' +
+      'Escolha ao menos um dia e um horário de fechamento depois da abertura.</div>';
+}
+function lerHorario(prefixo) {
+  const dias = Array.from(
+    document.querySelectorAll('input[name="dias-' + prefixo + '"]:checked'))
+    .map((el) => Number(el.value));
+  const abreEl = document.getElementById(prefixo + '-abre');
+  const fechaEl = document.getElementById(prefixo + '-fecha');
+  const h = normalizarHorario({
+    dias, abre: abreEl ? abreEl.value : '', fecha: fechaEl ? fechaEl.value : ''
+  });
+  const erro = document.getElementById('erro-horario-' + prefixo);
+  if (erro) erro.hidden = Boolean(h);
+  return h;
+}
 /* Convite forte para instalar, SEM trava: quem chega pelo QR/link
    vê os prestadores na hora; o convite só incentiva a fidelização.
    Fechar o convite o esconde nesta visita e por 7 dias no aparelho. */
@@ -173,6 +294,7 @@ function cardPrestador(p) {
         '<div class="provider-spec">' + esc(p.especialidade || catById(p.categoria).nome) + '</div>' +
         '<div class="provider-addr">📍 ' + esc(p.endereco) + '</div>' +
         '<div style="margin-top:5px">' + estrelas(mediaDe(p.id)) + '</div>' +
+        '<div>' + badgeDisponibilidade(p) + '</div>' +
         badgeStatus(p) +
       '</div>' +
       '<button class="fav-btn' + (fav ? ' on' : '') + '" data-fav="' + p.id + '" ' +
@@ -184,7 +306,7 @@ function cardPrestador(p) {
 }
 function listaPrestadores(lista, vazioHtml) {
   if (!lista.length) return vazioHtml;
-  return lista.map(cardPrestador).join('');
+  return ordenarPorDisponibilidade(lista).map(cardPrestador).join('');
 }
 const VAZIO_CATEGORIA = (cat) =>
   '<div class="empty"><span class="big">' + cat.icone + '</span>' +
@@ -368,6 +490,7 @@ VIEWS.detalhe = (params) => {
         '<div class="provider-name" style="font-size:19px">' + esc(p.nome) + '</div>' +
         '<div class="provider-spec">' + esc(p.especialidade || cat.nome) + '</div>' +
         '<span class="badge cat">' + cat.icone + ' ' + esc(cat.nome) + '</span> ' + badgeStatus(p) +
+        '<div>' + badgeDisponibilidade(p) + '</div>' +
       '</div>' +
       '<button class="fav-btn' + (fav ? ' on' : '') + '" data-fav="' + p.id + '" aria-label="Favoritar">' +
         (fav ? '♥' : '♡') + '</button>' +
@@ -377,6 +500,11 @@ VIEWS.detalhe = (params) => {
         'convidado para o piloto do ServiçosConecta. A descrição completa entra ' +
         'quando ele aprovar o perfil na validação.')) + '</p>' +
     '<p class="provider-addr" style="margin-top:12px">📍 ' + esc(p.endereco) + '</p>' +
+    '<p class="provider-addr">🕘 Horário de atendimento: ' + esc(textoHorario(p)) +
+      (p.horarioConfirmado
+        ? ' <span class="muted">(informado pelo prestador)</span>'
+        : ' <span class="muted">(horário de referência do piloto, a confirmar com o prestador)</span>') +
+    '</p>' +
     '<p style="margin:8px 0 0">' + estrelas(mediaDe(p.id)) +
       (avs.length ? ' <span class="muted">(' + avs.length + ' avaliação(ões) neste aparelho)</span>' : '') + '</p>' +
     (p.whatsapp
@@ -692,8 +820,12 @@ VIEWS['cadastro-prestador'] = () => {
       '<input id="a-bairros" type="text" placeholder="Ex.: toda Muriaé e distritos próximos"></div>' +
     '<div class="field"><label for="a-diferencial">Seu diferencial</label>' +
       '<input id="a-diferencial" type="text" placeholder="Ex.: orçamento sem compromisso e garantia do serviço"></div>' +
-    '<div class="field"><label for="a-horario">Horário de atendimento</label>' +
-      '<input id="a-horario" type="text" placeholder="Ex.: seg a sáb, 8h às 18h"></div>' +
+    '<h3 style="font-size:15px;margin:18px 0 4px">🕘 Horário de atendimento</h3>' +
+    '<p class="hint" style="margin:0 0 12px">É este horário que alimenta o ícone de ' +
+    'disponibilidade do seu perfil: verde “Atendendo agora” dentro do horário, ' +
+    'amarelo perto da abertura e cinza fora dele. Você pode ajustar depois em ' +
+    '“Meu negócio”.</p>' +
+    camposHorario('a', HORARIO_PADRAO) +
     '<button class="btn btn-outline" type="button" id="btn-montar-descricao">✨ Montar minha descrição</button>' +
     '<div class="field" style="margin-top:14px"><label for="p-descricao">Descrição do perfil</label>' +
       '<textarea id="p-descricao" maxlength="800" placeholder="Use o perfil assistido acima ou escreva aqui…"></textarea>' +
@@ -724,7 +856,8 @@ AFTER['cadastro-prestador'] = () => {
       anos: $('#a-anos').value.trim(),
       bairros: $('#a-bairros').value.trim(),
       diferencial: $('#a-diferencial').value.trim(),
-      horario: $('#a-horario').value.trim()
+      horario: (() => { const h = lerHorario('a');
+        return h ? textoHorario({ horario: h }) : ''; })()
     });
     $('#erro-descricao').hidden = true;
     toast('Descrição montada! Confira e ajuste se quiser ✨');
@@ -745,6 +878,8 @@ AFTER['cadastro-prestador'] = () => {
     marca('#erro-endereco', endereco.length < 3);
     marca('#erro-descricao', descricao.length < 20);
     marca('#erro-lgpd', !$('#p-lgpd').checked);
+    const horario = lerHorario('a');
+    if (!horario) ok = false;
     let conta = contaAtual();
     if (!conta) {
       const senha = $('#p-senha').value;
@@ -764,7 +899,7 @@ AFTER['cadastro-prestador'] = () => {
     const perfil = {
       id: uid(), contaId: conta.id, nome: negocio, categoria,
       especialidade: $('#a-oque').value.trim() || catById(categoria).nome,
-      endereco, descricao,
+      endereco, descricao, horario, horarioConfirmado: true,
       whatsapp: publicar ? '55' + digits(telefone) : null,
       status: publicar ? 'ativo' : 'em-validacao'
     };
@@ -797,7 +932,14 @@ VIEWS.negocio = () => {
       '<div class="kpi"><b>' + pedidos.length + '</b><span>solicitações recebidas</span></div>' +
       '<div class="kpi"><b>' + totalAv + '</b><span>avaliações</span></div></div>' +
     '<div class="section-title"><h2>Meu perfil público</h2></div>' +
-    (perfis.length ? perfis.map(cardPrestador).join('')
+    (perfis.length ? perfis.map((p) => cardPrestador(p) +
+      '<article class="card"><h3 style="margin:0 0 4px;font-size:15px">' +
+        '🕘 Horário de atendimento — ' + esc(p.nome) + '</h3>' +
+        '<p class="hint" style="margin:0 0 12px">Alimenta o ícone de disponibilidade ' +
+        'do seu perfil. Hoje: ' + esc(textoHorario(p)) + '.</p>' +
+        camposHorario('h-' + p.id, p.horario) +
+        '<button class="btn btn-outline" data-salvar-horario="' + p.id + '">' +
+          'Salvar horário</button></article>').join('')
       : '<p class="muted">Nenhum perfil ainda.</p>') +
     '<button class="btn btn-outline" data-go="cadastro-prestador">+ Cadastrar outro serviço</button>' +
     '<div class="section-title"><h2>Solicitações de orçamento</h2></div>' +
@@ -816,6 +958,18 @@ VIEWS.negocio = () => {
 };
 AFTER.negocio = () => {
   ligarCards();
+  document.querySelectorAll('[data-salvar-horario]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const perfil = db.prestadores.find((p) => p.id === b.dataset.salvarHorario);
+      if (!perfil) return;
+      const horario = lerHorario('h-' + perfil.id);
+      if (!horario) { toast('Confira os dias e o horário de atendimento.'); return; }
+      perfil.horario = horario;
+      perfil.horarioConfirmado = true;
+      persist();
+      toast('Horário de atendimento atualizado 🕘');
+      navegar('negocio');
+    }));
   const sair = $('#btn-sair-negocio');
   if (sair) sair.addEventListener('click', () => {
     db.sessao = null; persist(); toast('Você saiu da conta.'); navegar('home');

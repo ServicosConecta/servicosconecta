@@ -6,7 +6,12 @@
    - só nome, categoria e endereço público aparecem na tela;
    - NENHUM telefone é exibido nem guardado aqui;
    - whatsapp: null = contato ainda não aprovado pelo
-     prestador. Quando ele aprovar na validação, preencher
+     prestador;
+   - horario: dias (0=domingo ... 6=sábado) e faixa de
+     atendimento que alimentam o ícone de disponibilidade.
+     Nos perfis em validação é horário de REFERÊNCIA do piloto
+     (horarioConfirmado: false), a confirmar com o prestador na
+     conversa de validação — não é promessa de atendimento. Quando ele aprovar na validação, preencher
      whatsapp com DDI+DDD+número (ex.: "5532999999999") e
      mudar status para "ativo" — o botão de orçamento passa
      a abrir o WhatsApp dele automaticamente.
@@ -129,32 +134,32 @@ const SINONIMOS = {
 const PRESTADORES_SEED = [
   { id: 'p1', nome: 'Elétrica André', categoria: 'eletricista',
     especialidade: 'Eletricista geral e energia solar',
-    endereco: 'R. Padre Delfino, Muriaé-MG', whatsapp: null, status: 'em-validacao' },
+    endereco: 'R. Padre Delfino, Muriaé-MG', horario: { dias: [1,2,3,4,5,6], abre: '08:00', fecha: '18:00' }, horarioConfirmado: false, whatsapp: null, status: 'em-validacao' },
   { id: 'p2', nome: 'WR Mecânica', categoria: 'mecanico',
     especialidade: 'Mecânica automotiva',
-    endereco: 'R. José Máximo Ribeiro, 301, Muriaé-MG', whatsapp: null, status: 'em-validacao' },
+    endereco: 'R. José Máximo Ribeiro, 301, Muriaé-MG', horario: { dias: [1,2,3,4,5,6], abre: '08:00', fecha: '18:00' }, horarioConfirmado: false, whatsapp: null, status: 'em-validacao' },
   { id: 'p3', nome: 'LBM Tech Assistência Técnica Celular', categoria: 'celular-e-informatica',
     especialidade: 'Assistência técnica de celulares',
-    endereco: 'R. Santa Rita, 242, Muriaé-MG', whatsapp: null, status: 'em-validacao' },
+    endereco: 'R. Santa Rita, 242, Muriaé-MG', horario: { dias: [1,2,3,4,5,6], abre: '09:00', fecha: '18:00' }, horarioConfirmado: false, whatsapp: null, status: 'em-validacao' },
   { id: 'p4', nome: 'JR Barber Shop', categoria: 'beleza',
     especialidade: 'Barbearia',
-    endereco: 'R. São Cristóvão, 281, Muriaé-MG', whatsapp: null, status: 'em-validacao' },
+    endereco: 'R. São Cristóvão, 281, Muriaé-MG', horario: { dias: [1,2,3,4,5,6], abre: '09:00', fecha: '19:00' }, horarioConfirmado: false, whatsapp: null, status: 'em-validacao' },
   { id: 'p5', nome: 'Fretes e Mudanças Nelsinho', categoria: 'frete-e-mudanca',
     especialidade: 'Fretes e mudanças',
-    endereco: 'R. Izanel Conceição do Nascimento, 77, Muriaé-MG', whatsapp: null, status: 'em-validacao' },
+    endereco: 'R. Izanel Conceição do Nascimento, 77, Muriaé-MG', horario: { dias: [1,2,3,4,5,6], abre: '07:00', fecha: '19:00' }, horarioConfirmado: false, whatsapp: null, status: 'em-validacao' },
   { id: 'p6', nome: 'Passos Confeitaria', categoria: 'confeitaria',
     especialidade: 'Confeitaria',
-    endereco: 'R. Irmã Joaquina, Muriaé-MG', whatsapp: null, status: 'em-validacao' },
+    endereco: 'R. Irmã Joaquina, Muriaé-MG', horario: { dias: [1,2,3,4,5,6], abre: '08:00', fecha: '18:00' }, horarioConfirmado: false, whatsapp: null, status: 'em-validacao' },
   { id: 'p7', nome: 'Professora Particular', categoria: 'professor-particular',
     especialidade: 'Todas as matérias',
-    endereco: 'R. Cel. Márciano Rodrigues, 268, Muriaé-MG', whatsapp: null, status: 'em-validacao' },
+    endereco: 'R. Cel. Márciano Rodrigues, 268, Muriaé-MG', horario: { dias: [1,2,3,4,5], abre: '08:00', fecha: '20:00' }, horarioConfirmado: false, whatsapp: null, status: 'em-validacao' },
   { id: 'p8', nome: 'VM Paisagismo & Jardinagem', categoria: 'jardinagem',
     especialidade: 'Paisagismo e jardinagem',
-    endereco: 'Av. Amaro Goularte, 398, Muriaé-MG', whatsapp: null, status: 'em-validacao' },
+    endereco: 'Av. Amaro Goularte, 398, Muriaé-MG', horario: { dias: [1,2,3,4,5,6], abre: '07:00', fecha: '17:00' }, horarioConfirmado: false, whatsapp: null, status: 'em-validacao' },
   { id: 'p9', nome: 'LG Limpeza de Estofados', categoria: 'limpeza-de-estofados',
     especialidade: 'Limpeza de estofados',
-    endereco: 'R. Fardelas, 135, Muriaé-MG', whatsapp: null, status: 'em-validacao' },
+    endereco: 'R. Fardelas, 135, Muriaé-MG', horario: { dias: [1,2,3,4,5,6], abre: '08:00', fecha: '18:00' }, horarioConfirmado: false, whatsapp: null, status: 'em-validacao' },
   { id: 'p10', nome: 'Hidrosonda', categoria: 'hidraulica-e-pocos',
     especialidade: 'Poços artesianos e tratamento de água',
-    endereco: 'R. Dr. Mário Inácio Carneiro, 645, Muriaé-MG', whatsapp: null, status: 'em-validacao' }
+    endereco: 'R. Dr. Mário Inácio Carneiro, 645, Muriaé-MG', horario: { dias: [1,2,3,4,5], abre: '08:00', fecha: '18:00' }, horarioConfirmado: false, whatsapp: null, status: 'em-validacao' }
 ];
