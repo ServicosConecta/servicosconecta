@@ -17,10 +17,10 @@
      a abrir o WhatsApp dele automaticamente.
    Categorias ainda sem prestador (ex.: pedreiro, encanador,
    bombeiro hidráulico, dedetização, diarista, ar-condicionado,
-   pintor, montador de móveis, marido de aluguel e motorista
-   particular) mostram captação por indicação. As três últimas
-   categorias (bombeiro hidráulico, dedetização e motorista
-   particular) entraram em 31/12/2026 e nascem vazias, aguardando
+   pintor, montador de móveis, marido de aluguel, chaveiro, motorista
+   particular e motoboy) mostram captação por indicação. Bombeiro
+   hidráulico, dedetização, motorista particular, motoboy e chaveiro
+   entraram em 31/12/2026 e nascem vazias, aguardando
    cadastro/validação — nenhum prestador inventado.
    Os ids das categorias são os mesmos dos links por serviço
    (ex.: /eletricista -> ?categoria=eletricista).
@@ -47,10 +47,14 @@ const CATEGORIAS = [
     descricao: 'Montagem e desmontagem de guarda-roupas, armários e móveis em Muriaé-MG.' },
   { id: 'marido-de-aluguel', nome: 'Marido de Aluguel / Pequenos Reparos', icone: '🛠️',
     descricao: 'Pequenos reparos e consertos do dia a dia em casa ou na empresa, em Muriaé-MG.' },
+  { id: 'chaveiro', nome: 'Chaveiro', icone: '🔑',
+    descricao: 'Abertura de portas, troca e cópia de chaves e fechaduras em Muriaé-MG, com atendimento de urgência combinado pelo WhatsApp.' },
   { id: 'frete-e-mudanca', nome: 'Frete e Mudança', icone: '🚚',
     descricao: 'Fretes, carretos e mudanças residenciais ou comerciais em Muriaé-MG.' },
   { id: 'motorista-particular', nome: 'Motorista Particular', icone: '🚘',
     descricao: 'Viagens e busca de encomendas combinadas pelo WhatsApp, com preço fechado antes, em Muriaé-MG e região. Não é táxi nem corrida por aplicativo.' },
+  { id: 'motoboy', nome: 'Motoboy', icone: '🏍️',
+    descricao: 'Entregas e coletas rápidas na cidade — documentos, encomendas e compras — combinadas pelo WhatsApp, com preço fechado antes, em Muriaé-MG. Não é transporte de passageiro.' },
   { id: 'jardinagem', nome: 'Jardinagem', icone: '🌿',
     descricao: 'Jardinagem, poda, paisagismo e cuidados com quintais em Muriaé-MG.' },
   { id: 'beleza', nome: 'Beleza', icone: '✂️',
@@ -117,7 +121,13 @@ const SINONIMOS = {
   // Marido de aluguel / pequenos reparos
   'marido de aluguel': 'marido-de-aluguel', 'pequenos reparos': 'marido-de-aluguel',
   reparo: 'marido-de-aluguel', reparos: 'marido-de-aluguel', conserto: 'marido-de-aluguel',
-  consertos: 'marido-de-aluguel', prateleira: 'marido-de-aluguel', fechadura: 'marido-de-aluguel',
+  consertos: 'marido-de-aluguel', prateleira: 'marido-de-aluguel',
+  // Chaveiro (urgência: porta trancada, chave e fechadura)
+  chaveiro: 'chaveiro', chaveiros: 'chaveiro', chave: 'chaveiro',
+  chaves: 'chaveiro', fechadura: 'chaveiro', fechaduras: 'chaveiro',
+  trancado: 'chaveiro', trancada: 'chaveiro', 'abrir porta': 'chaveiro',
+  'porta trancada': 'chaveiro', 'copia de chave': 'chaveiro',
+  'troca de fechadura': 'chaveiro',
   // Frete e mudança
   frete: 'frete-e-mudanca', mudanca: 'frete-e-mudanca', mudancas: 'frete-e-mudanca',
   carreto: 'frete-e-mudanca', transporte: 'frete-e-mudanca',
@@ -127,6 +137,12 @@ const SINONIMOS = {
   aeroporto: 'motorista-particular', encomenda: 'motorista-particular',
   encomendas: 'motorista-particular', 'buscar encomenda': 'motorista-particular',
   'levar encomenda': 'motorista-particular',
+  // Motoboy (entrega/coleta na cidade; NÃO é mototáxi/passageiro)
+  motoboy: 'motoboy', motoboys: 'motoboy', motofrete: 'motoboy',
+  entrega: 'motoboy', entregas: 'motoboy', 'entrega rapida': 'motoboy',
+  'entregas rapidas': 'motoboy', coleta: 'motoboy', coletas: 'motoboy',
+  'buscar documento': 'motoboy', 'levar documento': 'motoboy',
+  'entregar documento': 'motoboy',
   // Jardinagem
   jardineiro: 'jardinagem', jardinagem: 'jardinagem', jardim: 'jardinagem',
   grama: 'jardinagem', poda: 'jardinagem', paisagismo: 'jardinagem',

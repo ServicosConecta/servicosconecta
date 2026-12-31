@@ -163,11 +163,21 @@ function badgeStatus(p) {
 }
 
 /* DISPONIBILIDADE:INICIO
-   Ícone de disponibilidade da v1 (decisão de Patrick em 31/12/2026):
-   calculado pelo horário de atendimento informado pelo prestador
-   (dias + faixa de horário) e pelo relógio do aparelho, no fuso
-   local. NÃO é presença ao vivo: o "disponível agora" que o
-   prestador liga/desliga em tempo real é item da fase 2
+   Ícone de disponibilidade da v1 (decisões de Patrick em
+   31/12/2026), nas cores e palavras dele, para qualquer pessoa
+   entender sem aprender símbolo:
+   - verde    "Disponível para atendimento": dentro do horário
+              de atendimento informado pelo prestador;
+   - cinza    "Em atendimento": ainda não está livre para um
+              novo atendimento, mas abre em até 60 minutos
+              (o detalhe mostra "abre às HHh"). É o estado de
+              transição/pausa curta que dá para inferir do
+              horário na v1;
+   - vermelho "Indisponível": fora do horário.
+   Calculado pelo horário informado (dias + faixa) e pelo relógio
+   do aparelho, no fuso local. NÃO é presença ao vivo: na fase 2,
+   com o "disponível agora ao vivo", o prestador poderá marcar
+   "Em atendimento" manualmente (e ligar o verde) em tempo real
    (ver fase-2-banco-e-painel-admin.md). Nos perfis em validação o
    horário é de referência do piloto, a confirmar com o prestador. */
 const HORARIO_PADRAO = { dias: [1, 2, 3, 4, 5, 6], abre: '08:00', fecha: '18:00' };
@@ -209,11 +219,12 @@ function disponibilidade(p, agora) {
   const minutos = agoraDate.getHours() * 60 + agoraDate.getMinutes();
   const abre = minutosDe(h.abre), fecha = minutosDe(h.fecha);
   if (h.dias.includes(agoraDate.getDay()) && minutos >= abre && minutos < fecha) {
-    return { estado: 'atendendo', rotulo: 'Atendendo agora',
+    return { estado: 'disponivel', rotulo: 'Disponível para atendimento',
       detalhe: 'até ' + fmtHora(h.fecha), horario: h, confirmado };
   }
   // Próxima abertura nos próximos 7 dias: se for em até 60 minutos,
-  // o ícone fica amarelo ("Abre às HHh"); senão, cinza.
+  // cinza "Em atendimento" (transição: ainda não livre, mas abrindo
+  // já — o detalhe diz a hora); senão, vermelho "Indisponível".
   let menorEspera = Infinity;
   for (let soma = 0; soma <= 7; soma++) {
     const dia = (agoraDate.getDay() + soma) % 7;
@@ -222,19 +233,19 @@ function disponibilidade(p, agora) {
     if (espera > 0 && espera < menorEspera) menorEspera = espera;
   }
   if (menorEspera <= 60) {
-    return { estado: 'em-breve', rotulo: 'Abre às ' + fmtHora(h.abre),
-      detalhe: 'responde em breve', horario: h, confirmado };
+    return { estado: 'em-atendimento', rotulo: 'Em atendimento',
+      detalhe: 'abre às ' + fmtHora(h.abre), horario: h, confirmado };
   }
-  return { estado: 'fora', rotulo: 'Fora do horário',
+  return { estado: 'indisponivel', rotulo: 'Indisponível',
     detalhe: textoHorario(p), horario: h, confirmado };
 }
-/* Quem está atendendo agora aparece primeiro; o restante mantém a
-   ordem atual (ordenação estável). */
+/* Quem está disponível para atendimento aparece primeiro; o
+   restante mantém a ordem atual (ordenação estável). */
 function ordenarPorDisponibilidade(lista, agora) {
   const momento = agora instanceof Date ? agora : new Date();
   return lista
-    .map((p, i) => ({ p, i, atendendo: disponibilidade(p, momento).estado === 'atendendo' }))
-    .sort((a, b) => (b.atendendo - a.atendendo) || (a.i - b.i))
+    .map((p, i) => ({ p, i, disponivel: disponibilidade(p, momento).estado === 'disponivel' }))
+    .sort((a, b) => (b.disponivel - a.disponivel) || (a.i - b.i))
     .map((x) => x.p);
 }
 /* DISPONIBILIDADE:FIM */
@@ -245,7 +256,7 @@ function badgeDisponibilidade(p) {
     : 'Horário de referência do piloto, a confirmar com o prestador: ' + textoHorario(p);
   return '<span class="badge disp disp-' + d.estado + '" title="' + esc(fonte) + '">' +
     '<span class="disp-dot" aria-hidden="true"></span>' +
-    esc(d.rotulo) + (d.estado === 'atendendo' ? ' · ' + esc(d.detalhe) : '') +
+    esc(d.rotulo) + (d.estado === 'indisponivel' ? '' : ' · ' + esc(d.detalhe)) +
     '</span>' +
     (d.confirmado ? '' :
       '<span class="disp-note">horário a confirmar com o prestador</span>');
@@ -864,8 +875,9 @@ VIEWS['cadastro-prestador'] = () => {
       '<input id="a-diferencial" type="text" placeholder="Ex.: orçamento sem compromisso e garantia do serviço"></div>' +
     '<h3 style="font-size:15px;margin:18px 0 4px">🕘 Horário de atendimento</h3>' +
     '<p class="hint" style="margin:0 0 12px">É este horário que alimenta o ícone de ' +
-    'disponibilidade do seu perfil: verde “Atendendo agora” dentro do horário, ' +
-    'amarelo perto da abertura e cinza fora dele. Você pode ajustar depois em ' +
+    'disponibilidade do seu perfil: verde “Disponível para atendimento” ' +
+    'dentro do horário, cinza “Em atendimento” perto da abertura e vermelho ' +
+    '“Indisponível” fora dele. Você pode ajustar depois em ' +
     '“Meu negócio”.</p>' +
     camposHorario('a', HORARIO_PADRAO) +
     '<button class="btn btn-outline" type="button" id="btn-montar-descricao">✨ Montar minha descrição</button>' +

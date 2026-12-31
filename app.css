@@ -270,12 +270,14 @@ html.standalone.safe-top-fallback .install-help{padding-top:max(calc(16px + env(
 /* Ícone de disponibilidade (horário informado pelo prestador) */
 .badge.disp{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:4px 10px}
 .disp-dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
-.disp-atendendo{background:#e2f5ec;color:#0b6b43}
-.disp-atendendo .disp-dot{background:var(--green);box-shadow:0 0 0 3px rgba(20,164,99,.22)}
-.disp-em-breve{background:#fff4d6;color:#8a6100}
-.disp-em-breve .disp-dot{background:#f5a623;box-shadow:0 0 0 3px rgba(245,166,35,.22)}
-.disp-fora{background:#eef1f6;color:#5b6b82}
-.disp-fora .disp-dot{background:#98a5b8}
+/* Cores de Patrick (31/12/2026): verde disponível, cinza em
+   atendimento, vermelho indisponível — sempre com o texto ao lado. */
+.disp-disponivel{background:#e2f5ec;color:#0b6b43}
+.disp-disponivel .disp-dot{background:var(--green);box-shadow:0 0 0 3px rgba(20,164,99,.22)}
+.disp-em-atendimento{background:#eef1f6;color:#44546b}
+.disp-em-atendimento .disp-dot{background:#7c8aa0;box-shadow:0 0 0 3px rgba(124,138,160,.25)}
+.disp-indisponivel{background:#fdecec;color:#b42318}
+.disp-indisponivel .disp-dot{background:var(--danger);box-shadow:0 0 0 3px rgba(217,45,32,.20)}
 .disp-note{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
 .dias-row label{padding:8px 11px}
 .time-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
